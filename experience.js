@@ -1,6 +1,6 @@
 (() => {
 "use strict";
-const canvas=document.getElementById("scene"), stage=document.querySelector(".world-stage");
+let canvas=document.getElementById("scene");const stage=document.querySelector(".world-stage");
 const pause=document.getElementById("spin"), rotate=document.getElementById("rotate"), reset=document.getElementById("world-reset"), themeBtns=[...document.querySelectorAll("[data-world]")];
 let yaw=.45,pitch=.14,theme=0,paused=matchMedia("(prefers-reduced-motion: reduce)").matches,visible=true,drag=null,last=0,raf=0,dirty=true;
 const setPause=()=>{pause.textContent=paused?"Play orbit":"Pause orbit";pause.setAttribute("aria-pressed",String(paused));};
@@ -10,7 +10,7 @@ let program=null,uniforms={};
 if(gl){
  const vertex='attribute vec2 a; void main(){gl_Position=vec4(a,0.,1.);}';
  const fragment=`
- precision mediump float;
+ precision highp float;
  uniform vec2 res;uniform float yaw,pitch,theme,t;
  float hash(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
  float noise(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -50,12 +50,45 @@ if(gl){
  if(vs&&fs){const p=gl.createProgram();gl.attachShader(p,vs);gl.attachShader(p,fs);gl.linkProgram(p);
  if(gl.getProgramParameter(p,gl.LINK_STATUS)){program=p;gl.useProgram(p);let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);let a=gl.getAttribLocation(p,"a");gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);["res","yaw","pitch","theme","t"].forEach(k=>uniforms[k]=gl.getUniformLocation(p,k));}}
 }
-if(!program){stage.classList.add("world-fallback");canvas.hidden=true;}
-function render(){dirty=false;stage.style.setProperty("--planet-turn",yaw+"rad");stage.style.setProperty("--planet-tilt",pitch+"rad");stage.dataset.worldRender=program?"webgl":"css";stage.dataset.yaw=yaw.toFixed(3);
- if(!program)return;const b=canvas.getBoundingClientRect(),scale=Math.min(devicePixelRatio||1,1.2,700/Math.max(b.width,b.height));let w=Math.max(1,Math.round(b.width*scale)),h=Math.max(1,Math.round(b.height*scale));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h);}
+// A software-rendered sphere preserves real 3D rotation on browsers with no WebGL.
+let cpu=null, sphere=null, sctx=null, pixels=null, normals=[], texture=null, n=0;
+const mapW=448,mapH=224;
+function initCPU(){
+ const replacement=canvas.cloneNode(false);canvas.replaceWith(replacement);canvas=replacement;
+ cpu=canvas.getContext("2d",{alpha:true});if(!cpu){stage.classList.add("world-fallback");canvas.hidden=true;return;}
+ sphere=document.createElement("canvas");sctx=sphere.getContext("2d");
+ texture=new Float32Array(mapW*mapH);
+ for(let j=0;j<mapH;j++)for(let i=0;i<mapW;i++){
+ const lon=i/mapW*Math.PI*2,lat=(j/mapH-.5)*Math.PI,x=Math.cos(lat)*Math.cos(lon),y=Math.sin(lat),z=Math.cos(lat)*Math.sin(lon);
+ const distort=Math.sin(x*11.4+z*9.1+Math.sin(y*8.2))*1.6+Math.cos(z*8.4-y*10.1)*.7;
+ const swirls=.5+.5*Math.sin(y*23+distort+Math.sin(z*15+x*5)*.5);
+ const clouds=.5+.25*Math.sin(x*16+z*21+y*8+distort)+.14*Math.cos(y*25-z*19+x*22)+.075*Math.sin(x*49+z*47+y*34)+.035*Math.cos(x*85-z*62);
+ texture[j*mapW+i]=Math.max(0,Math.min(1,swirls*.50+clouds*.50));
+ }
+}
+const palettes=[[[8,27,52],[36,169,174],[213,255,246]],[[36,12,66],[151,72,216],[255,211,248]],[[53,17,15],[218,96,37],[255,233,168]]];
+function cpuDraw(){
+ const b=canvas.getBoundingClientRect(),w=Math.round(b.width),h=Math.round(b.height);if(!w||!h)return;
+ const scale=Math.min(1,700/Math.max(w,h)),W=Math.max(1,Math.round(w*scale)),H=Math.max(1,Math.round(h*scale));
+ if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H;}
+ const cx=W/2,cy=H/2+2,R=Math.min(W,H)*.338,newN=Math.max(80,Math.min(330,Math.round(R*2)));
+ if(n!==newN){n=newN;sphere.width=sphere.height=n;pixels=sctx.createImageData(n,n);normals=[];
+ for(let j=0;j<n;j++)for(let i=0;i<n;i++){let x=(i+.5)/n*2-1,y=1-(j+.5)/n*2,z2=1-x*x-y*y;if(z2<0)continue;let z=Math.sqrt(z2),light=.19+.83*Math.max(0,(-.68*x+.55*y+z)/1.33),rim=Math.pow(1-z,3);normals.push([4*(j*n+i),x,y,z,light,rim]);}}
+ const palette=palettes[theme],c=Math.cos(yaw),s=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),arr=pixels.data;
+ for(const [at,x,y,z,light,rim] of normals){const tx=c*x+s*z,tz=-s*x+c*z,ty=cp*y-sp*tz,tzz=sp*y+cp*tz;
+ let u=Math.floor((Math.atan2(tzz,tx)/(2*Math.PI)+1)%1*mapW),v=Math.min(mapH-1,Math.max(0,Math.floor((Math.asin(Math.max(-1,Math.min(1,ty)))/Math.PI+.5)*mapH)));let f=texture[v*mapW+u],mix=Math.max(0,Math.min(1,(f-.21)/.61)),a=mix<.62?palette[0]:palette[1],b=mix<.62?palette[1]:palette[2],q=mix<.62?mix/.62:(mix-.62)/.38;
+ for(let k=0;k<3;k++)arr[at+k]=Math.min(255,(a[k]+(b[k]-a[k])*q)*light+palette[2][k]*rim*.26);arr[at+3]=255;}
+ sctx.putImageData(pixels,0,0);cpu.clearRect(0,0,W,H);
+ let glow=cpu.createRadialGradient(cx,cy,R*.87,cx,cy,R*1.39);glow.addColorStop(0,"transparent");glow.addColorStop(.22,"rgba("+palette[1].join(",")+",.22)");glow.addColorStop(1,"transparent");cpu.fillStyle=glow;cpu.fillRect(0,0,W,H);
+ function rings(front){for(let i=0;i<16;i++){const r=R*(1.10+i*.033);cpu.beginPath();cpu.ellipse(cx,cy,r,r*.31,-.35,front?0:0,front?Math.PI:2*Math.PI);cpu.lineWidth=Math.max(.6,R*.010);cpu.strokeStyle="rgba("+palette[2].join(",")+","+(i%3===0?.58:.25)+")";cpu.stroke();}}
+ rings(false);cpu.drawImage(sphere,cx-R,cy-R,R*2,R*2);rings(true);
+}
+if(!program)initCPU();
+function render(){dirty=false;stage.style.setProperty("--planet-turn",yaw+"rad");stage.style.setProperty("--planet-tilt",pitch+"rad");stage.dataset.worldRender=program?"webgl":cpu?"software-3d":"css";stage.dataset.yaw=yaw.toFixed(3);
+ if(!program){if(cpu)cpuDraw();return;}const b=canvas.getBoundingClientRect(),scale=Math.min(devicePixelRatio||1,1.2,700/Math.max(b.width,b.height));let w=Math.max(1,Math.round(b.width*scale)),h=Math.max(1,Math.round(b.height*scale));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h);}
  gl.uniform2f(uniforms.res,w,h);gl.uniform1f(uniforms.yaw,yaw);gl.uniform1f(uniforms.pitch,pitch);gl.uniform1f(uniforms.theme,theme);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
 }
-function frame(ts){raf=0;if(!visible)return;let dt=Math.min(50,ts-last||16);if(!paused&&!drag){yaw+=dt*.00019;dirty=true;}if(dirty&&(ts-last>27||paused||drag)){render();last=ts;}if(!paused||dirty||drag)raf=requestAnimationFrame(frame);}
+function frame(ts){raf=0;if(!visible)return;let dt=Math.min(50,ts-last||16);if(!paused&&!drag){yaw+=dt*.00019;dirty=true;}if(dirty&&(ts-last>(cpu?45:27)||paused||drag)){render();last=ts;}if(!paused||dirty||drag)raf=requestAnimationFrame(frame);}
 function wake(){dirty=true;if(!raf&&visible)raf=requestAnimationFrame(frame);}
 pause.onclick=()=>{paused=!paused;setPause();wake();};
 rotate.onclick=()=>{yaw+=.6;wake();};
