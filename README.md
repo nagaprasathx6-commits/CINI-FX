@@ -10,3 +10,7 @@ GitHub Pages: public repository, main branch / (root). The GitHub-provided subdo
 ## AI Hub and repository directory
 `hub.js` contains official AI site links, a local prompt builder, and photo preview controls. External AI services have their own eligibility, terms, and fees; the site does not collect keys, payments or sign-ins. No embedded third-party AI API is used.
 The daily AI-news refresh is disabled. The Pages workflow deploys on source commits and manual dispatch only. Open Source Radar (repos.html) is a dated, curated GitHub Trending snapshot with links to current official trend lists. Founder/portfolio photos: publish owner-approved files in the repository and update the founder/gallery markup in `index.html`. The public local photo preview never uploads content.
+
+## CINI DASH / Rewards Edition
+
+The browser runner lives in arcade.html, dash.js and dash-progress.js. Milestone gifts are earned at 1,000-point intervals; the first seven unlock runners, and later milestones grant board charges. Game state is saved in localStorage on the current device. Multiplayer is local split-screen, not networked. Neon Atlas remains available at neon-atlas.html. The shared DASH glass theme is in dash-theme.css, and the home motion scene is in reel.js.
