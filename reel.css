@@ -53,3 +53,39 @@
 .reel-phrase.current>p:not(.reel-scene-no){animation:cue-in .55s cubic-bezier(.2,.72,.18,1) .09s both}
 .reel-phrase.current .chapter-tag{animation:cue-in .55s cubic-bezier(.2,.72,.18,1) .17s both}
 @media(prefers-reduced-motion:reduce){.reel-phrase.current h2,.reel-phrase.current>p,.reel-phrase.current .chapter-tag{animation:none!important}}
+/* Scene-specific open-font motion identity. The fonts are shipped locally with OFL notices. */
+.reel-phrase h2{letter-spacing:-.065em;font-family:"CINI Space",Inter,Arial,sans-serif;font-weight:700;line-height:.89}
+.reel-phrase[data-phrase="1"] h2{font-family:"CINI Editorial",Georgia,serif;font-weight:700;font-style:italic;letter-spacing:-.055em;font-size:clamp(68px,9.5vw,150px);line-height:.95}
+.reel-phrase[data-phrase="2"] h2{font-family:"CINI Mono",Consolas,monospace;font-weight:400;letter-spacing:-.095em;font-size:clamp(62px,8.0vw,132px);line-height:.98}
+.reel-phrase[data-phrase="3"] h2{font-family:"CINI Cinema","Arial Narrow",Arial,sans-serif;font-weight:400;letter-spacing:.012em;font-size:clamp(90px,13.2vw,208px);line-height:.82;text-transform:uppercase}
+.reel-phrase h2 span.kinetic-glyph{display:inline-block;color:inherit;transform-origin:50% 85%;will-change:transform,opacity}.reel-phrase h2 .glyph-dot{color:#a7a5ff!important}.reel-sticky[data-scene="1"] .glyph-dot{color:#93e5d8!important}.reel-sticky[data-scene="2"] .glyph-dot{color:#ddc1ff!important}.reel-sticky[data-scene="3"] .glyph-dot{color:#ffd0a7!important}
+.reel-phrase.current h2{animation:none}
+@keyframes glyph-rise{from{opacity:0;transform:translate3d(0,35%,0) rotate(8deg);clip-path:inset(100% 0 0 0)}to{opacity:1;transform:none;clip-path:inset(0)}}
+@keyframes glyph-orbit{from{opacity:0;transform:translate3d(0,28%,0) rotate(-17deg) scale(.88);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+@keyframes glyph-scan{0%{opacity:0;transform:translateX(-18%) scaleY(.56);clip-path:inset(45% 0 45% 0)}65%{opacity:1;transform:translateX(2%) scaleY(1.06);clip-path:inset(0)}100%{transform:none;opacity:1;clip-path:inset(0)}}
+@keyframes glyph-drive{0%{opacity:0;transform:translateX(-40%) scaleX(1.45);clip-path:inset(0 100% 0 0)}100%{opacity:1;transform:none;clip-path:inset(0)}}
+.reel-phrase.current .kinetic-glyph{animation:glyph-rise .72s cubic-bezier(.2,.76,.22,1) both;animation-delay:calc(30ms * var(--n))}
+.reel-phrase[data-phrase="1"].current .kinetic-glyph{animation-name:glyph-orbit;animation-duration:.85s;animation-delay:calc(43ms * var(--n))}
+.reel-phrase[data-phrase="2"].current .kinetic-glyph{animation-name:glyph-scan;animation-duration:.65s;animation-delay:calc(33ms * var(--n))}
+.reel-phrase[data-phrase="3"].current .kinetic-glyph{animation-name:glyph-drive;animation-duration:.72s;animation-delay:calc(27ms * var(--n))}
+.reel-art{z-index:1;pointer-events:auto;cursor:grab;touch-action:pan-y;outline-offset:-4px}.reel-art.grabbing,#lab-canvas.grabbing{cursor:grabbing}.reel-art canvas{pointer-events:none}
+.reel-drag-hint{position:absolute;z-index:3;bottom:11px;left:6px;color:#bcc4d6;font:10px/1.5 ui-monospace,Consolas,monospace;letter-spacing:.08em;pointer-events:none}.reel-drag-hint b{font-size:15px;color:#c5bcff}
+.reel-view-reset{position:absolute;right:14px;top:10px;z-index:3;background:#11182788;color:#cfd7ed;border:1px solid #d7dffc42;font:10px/1.5 ui-monospace,Consolas,monospace;letter-spacing:.04em;padding:6px 9px;transition:background .2s,color .2s}
+.reel-view-reset:hover{background:#dfe2f5;color:#171923}
+.reel-intro-screen{display:none;position:fixed;inset:0;z-index:100;place-items:center;background:#0b0d15;color:#f3f2ef;pointer-events:none}
+.reel-intro-screen.active{display:grid;animation:intro-exit 1.25s cubic-bezier(.65,0,.2,1) forwards}
+.intro-mark{width:min(80%,600px);display:grid;position:relative;gap:10px;overflow:hidden;text-align:center;padding:32px 12px}
+.intro-mark strong{font-size:clamp(65px,13vw,168px);font-family:"CINI Space",Inter,sans-serif;font-weight:700;letter-spacing:-.06em;line-height:.9;animation:intro-mark-in .58s cubic-bezier(.2,.7,.2,1) both}
+.intro-mark strong b{font-weight:700;color:#a9b6ff}.intro-frame-label,.intro-mark small{font:10px/1.5 ui-monospace,Consolas,monospace;letter-spacing:.17em;color:#a9b2c9}
+.intro-scan{height:1px;background:linear-gradient(90deg,transparent,#babaff,transparent);position:absolute;inset:auto 0 8px;animation:intro-scan .7s both}
+@keyframes intro-mark-in{from{clip-path:inset(0 50% 0 50%);opacity:.35;transform:scale(.94)}to{clip-path:inset(0);opacity:1;transform:none}}
+@keyframes intro-scan{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes intro-exit{0%,53%{transform:translateY(0);opacity:1}100%{transform:translateY(-100%);opacity:1;visibility:hidden}}
+#lab-canvas{cursor:grab;touch-action:pan-y;outline-offset:-4px}
+.lab-stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;border-top:1px solid #aab7f036}.lab-stages button{background:#161c2b;color:#aebbd8;border:0;padding:10px 6px;font:10px/1.4 ui-monospace,Consolas,monospace;text-align:center;white-space:nowrap;transition:background .2s,color .2s}.lab-stages button[aria-pressed=true]{background:#b9b7ff;color:#151823}.lab-stages button:hover{background:#343d5e;color:#e8edff}
+@media(max-width:760px){
+ .reel-phrase h2{font-size:clamp(48px,14vw,82px)}.reel-phrase[data-phrase="1"] h2{font-size:clamp(45px,13.5vw,76px)}.reel-phrase[data-phrase="2"] h2{font-size:clamp(41px,11.6vw,67px)}.reel-phrase[data-phrase="3"] h2{font-size:clamp(58px,16vw,100px)}
+ .reel-view-reset{font-size:8px;top:5px;right:4px;padding:5px 6px}.reel-drag-hint{font-size:8px;bottom:2px;left:2px}.reel-drag-hint b{font-size:12px}.lab-stages button{font-size:9px;padding:8px 3px}.reel-intro-screen .intro-mark small{font-size:8px}
+}
+@media(prefers-reduced-motion:reduce){.reel-phrase.current .kinetic-glyph{animation:none!important;transform:none!important;opacity:1!important}.reel-intro-screen{display:none!important}}
+.reel-phrase h2 .kinetic-glyph:not(.glyph-dot){color:inherit!important}

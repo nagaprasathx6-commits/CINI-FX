@@ -3,6 +3,8 @@
 const qs=s=>document.querySelector(s),shell=qs(".reel-shell"),sticky=qs(".reel-sticky"),canvas=qs("#reel-canvas"),lab=qs("#lab-canvas");
 if(!shell||!sticky||!canvas)return;
 const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const intro=document.querySelector(".reel-intro-screen");
+if(intro&&!reduced){try{if(!sessionStorage.getItem("cinifx-reel-intro")){sessionStorage.setItem("cinifx-reel-intro","1");intro.classList.add("active");}}catch{intro.classList.add("active");}}
 const clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n)),lerp=(a,b,t)=>a+(b-a)*t,ease=t=>{t=clamp(t);return t*t*(3-2*t)},TAU=Math.PI*2;
 const palettes=[
  [[108,116,160],[225,232,255],[152,135,240]],
@@ -14,8 +16,8 @@ const sceneNames=["Create","Inspire","Nurture","Innovate"],artNames=["OPTICAL ST
 const phrases=[...document.querySelectorAll("[data-phrase]")],steps=[...document.querySelectorAll("[data-chapter]")];
 const scrub=qs("#reel-scrub"),play=qs("#reel-play"),tc=qs("#reel-time"),frameLabel=qs("#reel-frame"),pct=qs("#reel-percent"),artLabel=qs("#art-label");
 const labScrub=qs("#lab-scrub"),labPlay=qs("#lab-play"),labTime=qs("#lab-time");
-let progress=0,previousScene=-1,visible=true,playing=false,raf=0,last=0,lastRender=0,pointer={x:0,y:0},pointerAim={x:0,y:0},previewManual=false,playStarted=0;
-let labVisible=false,labPlaying=false,labStart=0,labRaf=0,labValue=0,labLast=0;
+let progress=0,previousScene=-1,visible=true,playing=false,raf=0,last=0,lastRender=0,pointer={x:0,y:0},pointerAim={x:0,y:0},previewManual=false,playStarted=0,drag=null,dragYaw=0,dragPitch=0;
+let labVisible=false,labPlaying=false,labStart=0,labRaf=0,labValue=0,labLast=0,labDrag=null,labYaw=0,labPitch=0;
 function rgb(c){return "rgb("+c.map(v=>Math.round(clamp(v,0,255))).join(",")+")";}
 function rgba(c,a){return "rgba("+c.map(v=>Math.round(clamp(v,0,255))).join(",")+","+clamp(a)+")";}
 function mixPalette(p){const i=Math.min(3,Math.floor(p*4)),n=Math.min(3,i+1),s=ease((p*4-i-.62)/.38);return palettes[i].map((a,j)=>a.map((v,k)=>lerp(v,palettes[n][j][k],s)));}
@@ -106,15 +108,41 @@ function stack(ctx,cx,cy,s,rot,pal,form,t,alpha){
  for(const f of order){const [a,b,c,d]=f.corners,g=ctx.createLinearGradient(a[0],a[1],c[0],c[1]);g.addColorStop(0,rgba(pal[1],.76));g.addColorStop(.4,rgba(pal[0],.54));g.addColorStop(1,rgba(pal[2],.36));poly(ctx,f.corners,g,rgba(pal[1],.9),1.25);const mid=[(a[0]+b[0]+c[0]+d[0])*.25,(a[1]+b[1]+c[1]+d[1])*.25];const inner=f.corners.map(p=>[lerp(mid[0],p[0],.78),lerp(mid[1],p[1],.78)]);poly(ctx,inner,null,rgba(pal[1],.6),.8);ctx.strokeStyle=rgba(pal[2],.8);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(mid[0]-8,mid[1]);ctx.lineTo(mid[0]+8,mid[1]);ctx.moveTo(mid[0],mid[1]-8);ctx.lineTo(mid[0],mid[1]+8);ctx.stroke();}
  ctx.restore();
 }
+
+// A physical iris, animated wave bands and a distinct linked form per chapter.
+function drawIris(ctx,cx,cy,s,rot,pal,phase,alpha){
+ if(alpha<.005)return;
+ const radius=.83,open=.22+.24*(.5+.5*Math.sin(phase)),count=7;
+ ctx.save();ctx.globalAlpha=alpha;
+ for(let i=0;i<count;i++){const a=i/count*TAU+phase*.24,b=a+TAU/count,pp=(r,q,z)=>projected(rot(r*Math.cos(q),r*Math.sin(q),z),cx,cy,s);
+ const ps=[pp(radius,a,-.18),pp(radius,b+.12,-.18),pp(open,a+.65,-.04),pp(open,a+.12,-.04)];
+ const g=ctx.createLinearGradient(ps[0][0],ps[0][1],ps[2][0],ps[2][1]);g.addColorStop(0,rgba(pal[1],.72));g.addColorStop(.45,rgba(pal[0],.91));g.addColorStop(1,rgba(pal[2],.37));poly(ctx,ps,g,rgba(pal[1],.8),1);
+ }
+ ctx.restore();
+}
+function signalRibbons(ctx,cx,cy,s,rot,pal,t,alpha){
+ if(alpha<.005)return;const bands=5,segments=70,faces=[];
+ function v(u,k,side){const a=u*TAU,phase=t*.7+k*.44,x=(u-.5)*2.65,y=Math.sin(a*1.25+phase)*.62+(k-2)*.19,z=Math.cos(a*1.25+phase)*.56+(k-2)*.035;const roll=a+.8*k;return projected(rot(x,y+side*.09*Math.cos(roll),z+side*.09*Math.sin(roll)),cx,cy,s);}
+ for(let k=0;k<bands;k++)for(let i=0;i<segments;i++){const u=i/segments,v2=(i+1)/segments,p=[v(u,k,-1),v(v2,k,-1),v(v2,k,1),v(u,k,1)];faces.push({p,z:p.reduce((a,b)=>a+b[2],0)/4,k,u});}
+ faces.sort((a,b)=>a.z-b.z);ctx.save();ctx.globalAlpha=alpha;
+ for(const face of faces){const shine=.34+.47*Math.pow(.5+.5*Math.cos(face.u*TAU*2+t*.6+face.k*.68),2.1),base=pal[0],hi=pal[1],accent=pal[2],color=base.map((x,k)=>lerp(x,hi[k],shine)*(1-.07*face.k)+accent[k]*.11);poly(ctx,face.p,rgb(color),rgb(color),.5);}
+ // Sharp edge accents follow the geometry, not a flat decorative overlay.
+ for(let k=0;k<bands;k++){const points=[];for(let i=0;i<=segments;i++)points.push(v(i/segments,k,1));ringPath(ctx,points,rgba(pal[1],.58),1.05);}
+ ctx.restore();
+}
 function renderReel(now){
  const [w,h]=fit(canvas);const ctx=canvas.getContext("2d",{alpha:true});if(!ctx)return;
  ctx.clearRect(0,0,w,h);
  const p=progress,pal=mixPalette(p),t=reduced?0:now*.00045,cx=w*.51,cy=h*.51,s=Math.min(w*.29,h*.31),form=.25+.65*Math.sin(p*Math.PI*.95);
- const rot=makeRotation(.39+p*1.05+pointer.y*.3,-.43+p*2.5+Math.sin(t*.65)*.14+pointer.x*.4,-.20+p*.82+Math.sin(t*.55)*.07);
+ const rot=makeRotation(.39+p*.92+pointer.y*.18+dragPitch,-.43+p*1.88+Math.sin(t*.65)*.14+pointer.x*.22+dragYaw,-.20+p*.82+Math.sin(t*.55)*.07);
  glow(ctx,cx,cy,s,pal);guide(ctx,cx,cy,s,pal,p*TAU+t*.2);
- const stackWeight=ease((p-.48)/.10)*(1-ease((p-.72)/.11));
+ const signalWeight=ease((p-.185)/.10)*(1-ease((p-.43)/.105)),stackWeight=ease((p-.48)/.10)*(1-ease((p-.72)/.11)),innovateWeight=ease((p-.76)/.145);
+ const heroWeight=clamp(1-Math.max(signalWeight,stackWeight));
  filmOrbit(ctx,cx,cy,s,rot,pal,t+p*2,false);
- if(stackWeight<.995)smoothMesh(ctx,cx,cy,s,rot,pal,form,t*.8+p*4,0,1-stackWeight, w<600?48:64);
+ drawIris(ctx,cx,cy,s,rot,pal,t*2+p*12,1-ease((p-.16)/.105));
+ if(innovateWeight>.005){const orbitRot=makeRotation(.25+p*.48+dragPitch,-.5+p*.68+dragYaw,.65+p*1.2);smoothMesh(ctx,cx+s*.28,cy-s*.23,s*.62,orbitRot,pal,.80,t+p*6,.0,innovateWeight*.72,w<600?48:64);}
+ if(heroWeight>.005)smoothMesh(ctx,cx,cy,s*(1-.12*innovateWeight),rot,pal,form,t*.8+p*4,0,heroWeight,w<600?48:64);
+ signalRibbons(ctx,cx,cy,s*1.03,rot,pal,t*1.4+p*2,signalWeight);
  if(stackWeight>.002)stack(ctx,cx,cy,s*.95,rot,pal,p,t,stackWeight);
  filmOrbit(ctx,cx,cy,s,rot,pal,t+p*2,true);
  // A fine optical crosshair and small stage marks anchor the motion in a camera frame.
@@ -145,6 +173,14 @@ window.addEventListener("wheel",()=>{if(playing)setPlaying(false);},{passive:tru
 window.addEventListener("touchstart",e=>{if(playing&&!e.target.closest("#reel-play"))setPlaying(false);},{passive:true});
 sticky.addEventListener("pointermove",e=>{const r=sticky.getBoundingClientRect();pointerAim.x=clamp((e.clientX-r.left)/r.width)-.5;pointerAim.y=clamp((e.clientY-r.top)/r.height)-.5;});
 sticky.addEventListener("pointerleave",()=>{pointerAim.x=0;pointerAim.y=0;});
+
+const art=document.getElementById("reel-art"),resetView=document.getElementById("reset-view");
+function reset3D(){dragYaw=0;dragPitch=0;renderReel(performance.now());wake();}
+resetView.onclick=e=>{e.stopPropagation();reset3D();};
+art.addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;setPlaying(false);drag={id:e.pointerId,x:e.clientX,y:e.clientY};art.setPointerCapture(e.pointerId);art.classList.add("grabbing");});
+art.addEventListener("pointermove",e=>{if(!drag||e.pointerId!==drag.id)return;dragYaw+=(e.clientX-drag.x)*.009;dragPitch=clamp(dragPitch+(e.clientY-drag.y)*.007,-1.15,1.15);drag.x=e.clientX;drag.y=e.clientY;sticky.dataset.orbit=dragYaw.toFixed(3);if(reduced)renderReel(performance.now());wake();});
+function endDrag(){drag=null;art.classList.remove("grabbing");}art.addEventListener("pointerup",endDrag);art.addEventListener("pointercancel",endDrag);
+art.addEventListener("keydown",e=>{if(e.target!==art)return;if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Home"].includes(e.key)){e.preventDefault();if(e.key==="Home"){reset3D();return;}if(e.key==="ArrowLeft")dragYaw-=.18;if(e.key==="ArrowRight")dragYaw+=.18;if(e.key==="ArrowUp")dragPitch=clamp(dragPitch-.16,-1.15,1.15);if(e.key==="ArrowDown")dragPitch=clamp(dragPitch+.16,-1.15,1.15);sticky.dataset.orbit=dragYaw.toFixed(3);renderReel(performance.now());wake();}});
 new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible)wake();else if(!playing){cancelAnimationFrame(raf);raf=0;}},{threshold:0}).observe(sticky);
 new ResizeObserver(()=>{renderReel(performance.now());}).observe(canvas);
 setProgress(0);syncFromScroll();renderReel(performance.now());wake();
@@ -152,15 +188,21 @@ setProgress(0);syncFromScroll();renderReel(performance.now());wake();
 if(lab&&labScrub&&labPlay){
  const labDraw=()=>{const [w,h]=fit(lab),ctx=lab.getContext("2d",{alpha:true});if(!ctx)return;const p=labValue/120,pal=palettes[0],s=Math.min(w*.31,h*.32),cx=w*.5,cy=h*.5;
  ctx.clearRect(0,0,w,h);glow(ctx,cx,cy,s,pal);guide(ctx,cx,cy,s,pal,p*TAU);
- const rot=makeRotation(.46+p*.42,-.5+p*1.05,-.14+p*.40);
+ const rot=makeRotation(.46+p*.42+labPitch,-.5+p*1.05+labYaw,-.14+p*.40);
  smoothMesh(ctx,cx,cy,s,rot,pal,.72*ease(p),p*3.5,1-ease(p),1,w<600?45:64);
  lab.dataset.frame=String(labValue);labTime.textContent="FRAME "+String(Math.round(labValue)).padStart(3,"0")+" / 120";
- labScrub.setAttribute("aria-valuetext",Math.round(p*100)+" percent rendered");};
+ labScrub.setAttribute("aria-valuetext",Math.round(p*100)+" percent rendered");document.querySelectorAll("[data-lab-frame]").forEach((button,index)=>button.setAttribute("aria-pressed",String(index===(labValue<27?0:labValue<87?1:2))));};
  function setLab(v){labValue=clamp(Number(v),0,120);labScrub.value=labValue;labDraw();}
  function stopLab(){labPlaying=false;labPlay.setAttribute("aria-pressed","false");labPlay.textContent="▶ Play";cancelAnimationFrame(labRaf);labRaf=0;}
  function labTick(now){if(!labPlaying||!labVisible){stopLab();return;}let v=clamp((now-labStart)/4500)*120;if(now-labLast>34||v>=120){setLab(v);labLast=now;}if(v>=120)stopLab();else labRaf=requestAnimationFrame(labTick);}
  labPlay.onclick=()=>{if(labPlaying){stopLab();return;}if(labValue>=120)setLab(0);labPlaying=true;labPlay.textContent="Ⅱ Pause";labPlay.setAttribute("aria-pressed","true");labStart=performance.now()-labValue/120*4500;labRaf=requestAnimationFrame(labTick);};
  labScrub.addEventListener("input",()=>{stopLab();setLab(labScrub.value);});
+ document.querySelectorAll("[data-lab-frame]").forEach(button=>button.onclick=()=>{stopLab();setLab(button.dataset.labFrame);});
+ lab.addEventListener("pointerdown",e=>{stopLab();labDrag={id:e.pointerId,x:e.clientX,y:e.clientY};lab.setPointerCapture(e.pointerId);lab.classList.add("grabbing");});
+ lab.addEventListener("pointermove",e=>{if(!labDrag||e.pointerId!==labDrag.id)return;labYaw+=(e.clientX-labDrag.x)*.009;labPitch=clamp(labPitch+(e.clientY-labDrag.y)*.007,-1.15,1.15);labDrag.x=e.clientX;labDrag.y=e.clientY;lab.dataset.orbit=labYaw.toFixed(3);labDraw();});
+ function stopLabDrag(){labDrag=null;lab.classList.remove("grabbing");}lab.addEventListener("pointerup",stopLabDrag);lab.addEventListener("pointercancel",stopLabDrag);
+ lab.addEventListener("keydown",e=>{if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Home"].includes(e.key))return;e.preventDefault();if(e.key==="Home"){labYaw=0;labPitch=0;}if(e.key==="ArrowLeft")labYaw-=.18;if(e.key==="ArrowRight")labYaw+=.18;if(e.key==="ArrowUp")labPitch=clamp(labPitch-.16,-1.15,1.15);if(e.key==="ArrowDown")labPitch=clamp(labPitch+.16,-1.15,1.15);lab.dataset.orbit=labYaw.toFixed(3);labDraw();});
+
  new ResizeObserver(labDraw).observe(lab);new IntersectionObserver(([e])=>{labVisible=e.isIntersecting;if(!labVisible&&labPlaying)stopLab();else if(labVisible)labDraw();},{threshold:.03}).observe(lab);setLab(0);
 }
 })();
