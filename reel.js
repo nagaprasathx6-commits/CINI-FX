@@ -15,7 +15,7 @@ const phrases=[...document.querySelectorAll("[data-phrase]")],steps=[...document
 const scrub=qs("#reel-scrub"),play=qs("#reel-play"),tc=qs("#reel-time"),frameLabel=qs("#reel-frame"),pct=qs("#reel-percent"),artLabel=qs("#art-label");
 const labScrub=qs("#lab-scrub"),labPlay=qs("#lab-play"),labTime=qs("#lab-time");
 let progress=0,previousScene=-1,visible=true,playing=false,raf=0,last=0,lastRender=0,pointer={x:0,y:0},pointerAim={x:0,y:0},previewManual=false,playStarted=0;
-let labVisible=false,labPlaying=false,labStart=0,labRaf=0,labValue=0;
+let labVisible=false,labPlaying=false,labStart=0,labRaf=0,labValue=0,labLast=0;
 function rgb(c){return "rgb("+c.map(v=>Math.round(clamp(v,0,255))).join(",")+")";}
 function rgba(c,a){return "rgba("+c.map(v=>Math.round(clamp(v,0,255))).join(",")+","+clamp(a)+")";}
 function mixPalette(p){const i=Math.min(3,Math.floor(p*4)),n=Math.min(3,i+1),s=ease((p*4-i-.62)/.38);return palettes[i].map((a,j)=>a.map((v,k)=>lerp(v,palettes[n][j][k],s)));}
@@ -75,7 +75,7 @@ function smoothMesh(ctx,cx,cy,scale,rotation,palette,form,t,wire=0,alpha=1,detai
  return [p[0],p[1],p[2],...color,n[2]];}
  for(let i=0;i<U;i++){const row=[];for(let j=0;j<V;j++)row.push(vert(i,j));vertices.push(row);}
  function tri(a,c,d){
-  if(a[6]<-.10&&c[6]<-.10&&d[6]<-.10)return;
+  // Depth buffer resolves both sides of the bent surface, so no false backface holes.
   let minX=Math.max(0,Math.floor(Math.min(a[0],c[0],d[0]))),maxX=Math.min(W-1,Math.ceil(Math.max(a[0],c[0],d[0]))),minY=Math.max(0,Math.floor(Math.min(a[1],c[1],d[1]))),maxY=Math.min(H-1,Math.ceil(Math.max(a[1],c[1],d[1])));
   if(minX>maxX||minY>maxY)return;
   const den=(c[1]-d[1])*(a[0]-d[0])+(d[0]-c[0])*(a[1]-d[1]);if(Math.abs(den)<.00001)return;
@@ -133,12 +133,12 @@ function setPlaying(x){playing=x;play.setAttribute("aria-pressed",String(x));pla
 function tick(now){raf=0;if(!visible&&!playing)return;if(playing){const p=clamp((now-playStarted)/12000);if(p>=1){jump(1);setPlaying(false);}else{setProgress(p);if(!reduced){const m=metrics();previewManual=true;window.scrollTo({top:m.start+p*m.travel,behavior:"instant"});requestAnimationFrame(()=>previewManual=false);}}}
  if(!reduced){pointer.x=lerp(pointer.x,pointerAim.x,.08);pointer.y=lerp(pointer.y,pointerAim.y,.08);}
  if(now-lastRender>37){renderReel(now);lastRender=now;}
- if((visible&&!reduced)||playing)raf=requestAnimationFrame(tick);
+ if(!raf&&((visible&&!reduced)||playing))raf=requestAnimationFrame(tick);
 }
 function wake(){if(!raf&&(visible||playing))raf=requestAnimationFrame(tick);}
 play.onclick=()=>setPlaying(!playing);
 scrub.addEventListener("input",()=>{setPlaying(false);jump(Number(scrub.value)/1000);});
-steps.forEach((b,i)=>b.onclick=()=>{setPlaying(false);jump(i===3?.79:i*.25+.025);});
+steps.forEach((b,i)=>b.onclick=()=>{setPlaying(false);jump(i===0?0:(i+.40)/4);});
 window.addEventListener("scroll",syncFromScroll,{passive:true});
 window.addEventListener("resize",()=>{syncFromScroll();renderReel(performance.now());});
 window.addEventListener("wheel",()=>{if(playing)setPlaying(false);},{passive:true});
@@ -152,13 +152,13 @@ setProgress(0);syncFromScroll();renderReel(performance.now());wake();
 if(lab&&labScrub&&labPlay){
  const labDraw=()=>{const [w,h]=fit(lab),ctx=lab.getContext("2d",{alpha:true});if(!ctx)return;const p=labValue/120,pal=palettes[0],s=Math.min(w*.31,h*.32),cx=w*.5,cy=h*.5;
  ctx.clearRect(0,0,w,h);glow(ctx,cx,cy,s,pal);guide(ctx,cx,cy,s,pal,p*TAU);
- const rot=makeRotation(.46+p*.77,-.5+p*1.85,-.14+p*.46);
+ const rot=makeRotation(.46+p*.42,-.5+p*1.05,-.14+p*.40);
  smoothMesh(ctx,cx,cy,s,rot,pal,.72*ease(p),p*3.5,1-ease(p),1,w<600?45:64);
  lab.dataset.frame=String(labValue);labTime.textContent="FRAME "+String(Math.round(labValue)).padStart(3,"0")+" / 120";
  labScrub.setAttribute("aria-valuetext",Math.round(p*100)+" percent rendered");};
  function setLab(v){labValue=clamp(Number(v),0,120);labScrub.value=labValue;labDraw();}
  function stopLab(){labPlaying=false;labPlay.setAttribute("aria-pressed","false");labPlay.textContent="▶ Play";cancelAnimationFrame(labRaf);labRaf=0;}
- function labTick(now){if(!labPlaying||!labVisible){stopLab();return;}let v=clamp((now-labStart)/4500)*120;setLab(v);if(v>=120)stopLab();else labRaf=requestAnimationFrame(labTick);}
+ function labTick(now){if(!labPlaying||!labVisible){stopLab();return;}let v=clamp((now-labStart)/4500)*120;if(now-labLast>34||v>=120){setLab(v);labLast=now;}if(v>=120)stopLab();else labRaf=requestAnimationFrame(labTick);}
  labPlay.onclick=()=>{if(labPlaying){stopLab();return;}if(labValue>=120)setLab(0);labPlaying=true;labPlay.textContent="Ⅱ Pause";labPlay.setAttribute("aria-pressed","true");labStart=performance.now()-labValue/120*4500;labRaf=requestAnimationFrame(labTick);};
  labScrub.addEventListener("input",()=>{stopLab();setLab(labScrub.value);});
  new ResizeObserver(labDraw).observe(lab);new IntersectionObserver(([e])=>{labVisible=e.isIntersecting;if(!labVisible&&labPlaying)stopLab();else if(labVisible)labDraw();},{threshold:.03}).observe(lab);setLab(0);
