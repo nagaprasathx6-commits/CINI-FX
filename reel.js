@@ -151,7 +151,7 @@ function renderReel(now){
  canvas.dataset.rendered=String(Math.round(p*1000));
 }
 function timecode(p){const total=Math.round(p*12*24),sec=Math.floor(total/24),frames=total%24;return "00:00:"+String(sec).padStart(2,"0")+":"+String(frames).padStart(2,"0");}
-function setProgress(v){progress=clamp(v);const i=Math.min(3,Math.floor(progress*4));if(i!==previousScene){previousScene=i;sticky.dataset.scene=String(i);phrases.forEach((x,k)=>{x.classList.toggle("current",k===i);x.setAttribute("aria-hidden",String(k!==i));});steps.forEach((b,k)=>b.setAttribute("aria-pressed",String(k===i)));frameLabel.textContent="FRAME 0"+(i+1)+" / 04";artLabel.textContent=artNames[i];}
+function setProgress(v){progress=clamp(v);const i=Math.min(3,Math.floor(progress*4));if(i!==previousScene){previousScene=i;sticky.dataset.scene=String(i);document.body.dataset.reelScene=String(i);phrases.forEach((x,k)=>{x.classList.toggle("current",k===i);x.setAttribute("aria-hidden",String(k!==i));});steps.forEach((b,k)=>b.setAttribute("aria-pressed",String(k===i)));frameLabel.textContent="FRAME 0"+(i+1)+" / 04";artLabel.textContent=artNames[i];}
  scrub.value=Math.round(progress*1000);scrub.setAttribute("aria-valuetext",sceneNames[i]+" — "+Math.round(progress*100)+" percent");tc.textContent=timecode(progress);pct.textContent=String(Math.round(progress*100)).padStart(2,"0")+"%";sticky.style.setProperty("--progress",progress);sticky.dataset.progress=progress.toFixed(3);
 }
 function metrics(){const r=shell.getBoundingClientRect(),top=Number.parseFloat(getComputedStyle(sticky).top)||0,start=scrollY+r.top-top,travel=Math.max(0,shell.offsetHeight-sticky.offsetHeight);return {start,travel,top};}
