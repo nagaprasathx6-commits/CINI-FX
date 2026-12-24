@@ -84,3 +84,11 @@
 @keyframes arcade-hover{from{transform:translateY(5px) rotate(-5deg)}to{transform:translateY(-8px) rotate(5deg)}}
 @media(max-width:760px){.reel-shell{height:180svh}.arcade-feature-inner{grid-template-columns:1fr}.arcade-art{grid-row:1;min-height:210px}.arcade-feature-inner>div:first-child{padding:23px}.arcade-feature h2{font-size:44px}.arcade-art>span{font-size:42px}}
 @media(prefers-reduced-motion:reduce){.reel-shell{height:auto}.arcade-track,.arcade-star,.arcade-ship{animation:none!important}}
+/* Motion-graphics accents: flowing type, clean resource stage, warm arcade palette. */
+.world-panel[data-world=repos]{--world-a:#baf5d8;--world-b:#38a9a3;--world-c:#102d37;background:radial-gradient(ellipse at 72% 44%,#376e77 0,#102d37 48%,#0b1a24 100%)}
+.world-panel[data-world=repos] .world-orb span{border-radius:25%;rotate:45deg}
+.arcade-art{background:radial-gradient(ellipse at 50% 38%,#facb87,#5db4cd 50%,#245790 94%)}
+.arcade-track{background:repeating-linear-gradient(90deg,#fff7c66b 0 3px,transparent 3px 70px),repeating-linear-gradient(0deg,#fff3dc80 0 3px,transparent 3px 65px)}
+.arcade-art>span{color:#fff9e7;text-shadow:0 3px 0 #1a456d,0 16px 35px #173d69;letter-spacing:-.07em}
+.arcade-ship{clip-path:polygon(35% 0,65% 0,72% 20%,83% 22%,89% 57%,72% 64%,67% 100%,50% 81%,32% 100%,27% 64%,11% 57%,17% 22%,28% 20%);background:linear-gradient(90deg,#234b87,#83d6ef 48%,#ffca78 52%,#355786)}
+.arcade-star{border-radius:50%;clip-path:none;background:radial-gradient(circle,#fff2b9 30%,#f3b854 32%,#ffe39a 48%,#cc8d36 51%,#ffda83 70%);filter:drop-shadow(0 0 12px #fff6ba)}

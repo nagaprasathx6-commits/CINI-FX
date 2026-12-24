@@ -5,7 +5,7 @@ if(!shell||!panel)return;
 const tabs=[...shell.querySelectorAll("[data-world][role=tab]")];
 const q=s=>document.querySelector(s);
 const worlds=[
- {id:"news",label:"THE DAILY SIGNAL",title:["Stay","curious."],description:"Three important AI stories, refreshed from official sources each day.",link:"#news",cta:"Read today’s briefing",symbol:"AI"},
+ {id:"repos",label:"OPEN SOURCE DISCOVERY",title:["Build","something."],description:"Explore trending GitHub repositories, organized by category with practical use cases.",link:"repos.html",cta:"Explore repositories",symbol:"GIT"},
  {id:"tools",label:"THE CREATIVE TOOLKIT",title:["Make","anything."],description:"Discover 32 categorized AI tools, from research and coding to filmmaking and 3D.",link:"ai.html",cta:"Explore AI tools",symbol:"FX"},
  {id:"student",label:"THE STUDENT EDIT",title:["Learn","without limits."],description:"Explore verified student benefits, free creative tools and learning opportunities in India.",link:"https://nagaprasathx6-commits.github.io/cinifx-student-offers/",cta:"Find student offers",symbol:"EDU"},
  {id:"creator",label:"BEHIND THE FRAME",title:["Meet","the creator."],description:"Discover Nagaprasath’s creative journey, skills and portfolio.",link:"portfolio.html",cta:"View the portfolio",symbol:"CINI"}
