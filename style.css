@@ -125,3 +125,8 @@
 }
 @media(max-width:530px){.ai-directory,.resources{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.founder-portrait:hover img{transform:none}}
+/* Pulse background light within its original bounds; no animated horizontal overflow. */
+@keyframes section-light-pulse{0%,100%{opacity:.22}50%{opacity:.55}}
+.news-section::before,.ai-hub::before,.portfolio::before,.connect::before{animation:section-light-pulse 12s ease-in-out infinite;transform:none}
+main{overflow-x:clip}
+@media(prefers-reduced-motion:reduce){.news-section::before,.ai-hub::before,.portfolio::before,.connect::before{animation:none!important;opacity:1}}
