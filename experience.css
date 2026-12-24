@@ -55,3 +55,10 @@ html{scroll-padding-top:65px}body{background:#0a101d}
 }
 @media(max-width:360px){.ai-quick{gap:10px;padding-inline:8px;font-size:11px}.quick-icon{font-size:16px}.hero{--art-h:265px}.hero-bottom .textbtn{font-size:11px;padding:5px 7px}.hero-bottom .scrollcue{font-size:9px}.world-label{font-size:8px}.world-label small{font-size:8px}.film-controls{padding:10px 8px}.film-controls button{padding:8px;font-size:10px}}
 @media(prefers-reduced-motion:reduce){.world-stage,.film-scene,.film-symbol,.film-orbit,.film-float{animation:none!important;transition:none!important}}
+/* Keep desktop copy clear of the ringed planet even at laptop viewport sizes. */
+@media(min-width:851px){
+ .hero-content .hero-sub{max-width:min(42vw,550px);font-size:clamp(29px,3.1vw,48px);line-height:1.15}
+ .hero-content .brand-definition,.hero-content .hero-desc{max-width:min(37vw,490px)}
+ .hero-content .hero-sub span{display:inline-block}
+ .world-stage{right:0;width:52%}
+}

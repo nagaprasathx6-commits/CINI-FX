@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0a0a13">
 <meta name="description" content="Nagaprasath P. — electronic media student and the creator behind CINI FX. Video editing, motion design and 3D.">
 <title>Nagaprasath P. — Personal Portfolio</title>
-<link rel="stylesheet" href="portfolio.css">
+<link rel="stylesheet" href="portfolio.css?v=gallery2">
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
@@ -49,6 +49,7 @@
 <article class="reel"><svg class="reel-art" viewBox="0 0 1000 350" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="halo"><stop stop-color="#6c67ff" stop-opacity=".47"/><stop offset="1" stop-color="#090910" stop-opacity="0"/></radialGradient><linearGradient id="edge"><stop stop-color="#a594ff"/><stop offset="1" stop-color="#202552"/></linearGradient></defs><ellipse cx="740" cy="175" rx="330" ry="270" fill="url(#halo)"/><g fill="none" stroke="url(#edge)" opacity=".72"><ellipse cx="730" cy="175" rx="225" ry="112" transform="rotate(-25 730 175)"/><ellipse cx="730" cy="175" rx="185" ry="85" transform="rotate(-25 730 175)"/><circle cx="730" cy="175" r="114"/><circle cx="730" cy="175" r="144" stroke-dasharray="2 10"/></g><g fill="#d4ff58"><circle cx="668" cy="92" r="3"/><circle cx="835" cy="269" r="4"/><circle cx="513" cy="223" r="2"/></g></svg>
 <div class="reel-copy"><p class="eyebrow">CINI FX <span class="slash">/</span> SHOWREEL</p><h3>See the reel.</h3><p>Watch on Instagram, or visit CINI FX on YouTube for more edits and experiments.</p><div class="actions"><a class="button primary" href="https://www.instagram.com/reel/Dcr9wK7zy9Y/" target="_blank" rel="noopener noreferrer">Watch showreel <span aria-hidden="true">↗</span></a><a class="button ghost" href="https://www.youtube.com/@CINIFX-CREATION" target="_blank" rel="noopener noreferrer">YouTube <span aria-hidden="true">↗</span></a></div></div>
 </article>
+<details class="gallery-preview"><summary>Preview portfolio images locally <span>＋</span></summary><p>Choose work images to see how they would fit in this portfolio. Files stay on your device; this is a private preview, not a public upload.</p><label class="button ghost" for="work-photo">Choose project photos</label><input type="file" id="work-photo" accept="image/*" multiple><div class="work-gallery" id="work-gallery"></div></details>
 </section>
 <section class="chapter contact" id="contact" aria-labelledby="contact-h">
 <div class="chapter-head"><span class="chapter-index">04 / CONTACT</span><h2 id="contact-h">Let’s make something.</h2><p>Get in touch about creative collaboration or connect with me on LinkedIn.</p></div>
@@ -56,6 +57,8 @@
 </section>
 </main>
 <footer class="footer"><div class="wrap"><span>© 2026 Nagaprasath P.</span><a href="index.html">Back to CINI FX <span aria-hidden="true">↖</span></a></div></footer>
-</body>
+<script>
+(()=>{let urls=[];const input=document.getElementById("work-photo"),gallery=document.getElementById("work-gallery");input.addEventListener("change",()=>{urls.forEach(URL.revokeObjectURL);urls=[];gallery.replaceChildren();for(const file of Array.from(input.files).filter(f=>f.type.startsWith("image/")).slice(0,12)){const u=URL.createObjectURL(file);urls.push(u);const figure=document.createElement("figure"),im=document.createElement("img"),caption=document.createElement("figcaption");im.src=u;im.alt=file.name;caption.textContent=file.name;figure.append(im,caption);gallery.append(figure);}});})();
+</script></body>
 </html>
 
