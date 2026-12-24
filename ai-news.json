@@ -1,21 +1,24 @@
 {
   "schema": 1,
-  "checked_at": "2026-12-24T09:52:05+00:00",
-  "stale": true,
-  "sources_checked": 2,
+  "checked_at": "2026-12-24T09:58:06+00:00",
+  "stale": false,
+  "sources_checked": 5,
   "sources_total": 5,
-  "sources_unavailable": [
-    "OpenAI",
-    "Google DeepMind",
-    "Microsoft Research"
-  ],
+  "sources_unavailable": [],
   "items": [
     {
       "title": "Animating worlds",
-      "url": "https://openai.com/index/animating-worlds/",
-      "published": "2026-12-23",
+      "url": "https://openai.com/index/animating-worlds",
+      "published": "2026-12-23T00:00:00+00:00",
       "source": "OpenAI",
       "family": "OpenAI"
+    },
+    {
+      "title": "Bringing real-time security oversight to AI agents",
+      "url": "https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents/",
+      "published": "2026-12-22T14:02:46+00:00",
+      "source": "Google DeepMind",
+      "family": "Google"
     },
     {
       "title": "Up to 4.5x faster LFM3 on laptops and phones with DFlash2 drafters",
@@ -23,14 +26,6 @@
       "published": "2026-12-21T18:12:39+00:00",
       "source": "Hugging Face",
       "family": "Hugging Face"
-    },
-    {
-      "title": "Bringing real-time security oversight to AI agents",
-      "url": "https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents/",
-      "published": "2026-12-21",
-      "source": "Google DeepMind",
-      "family": "Google"
     }
-  ],
-  "note": "Initial articles also verified directly on official publisher pages; publication day shown, not time."
+  ]
 }
