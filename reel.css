@@ -169,3 +169,28 @@
  .reel-bottom{padding:6px 6px;gap:6px;border-radius:13px}.reel-filmstrip{gap:3px}.film-step{min-height:27px;font-size:10px;padding:5px 4px;border-radius:7px}.film-step span{font-size:8px}.reel-transport button{font-size:9px;padding:5px 7px;min-height:24px}.reel-transport{gap:6px}.reel-view-reset{font-size:9px;padding:4px 8px}.intro-mark small{font-size:8px;letter-spacing:.13em}
 }
 @media(max-width:350px){.film-step{font-size:8px}.social-cta{padding:6px 7px;gap:4px;grid-template-columns:20px minmax(0,1fr) 8px}.social-text strong{font-size:13px}.reel-top{font-size:7.5px}}
+
+/* Sculptural edition: art-first, not a camera interface. */
+.reel-sticky{background:radial-gradient(ellipse at 76% 43%,#3d386f 0%,#242441 29%,#121728 58%,#090d17 100%);}
+.reel-sticky[data-scene="1"]{background:radial-gradient(ellipse at 76% 43%,#235f62 0%,#193738 30%,#101c29 65%,#080e17 100%)}
+.reel-sticky[data-scene="2"]{background:radial-gradient(ellipse at 76% 43%,#684369 0%,#382841 32%,#171a2c 65%,#0b0e18 100%)}
+.reel-sticky[data-scene="3"]{background:radial-gradient(ellipse at 76% 43%,#765443 0%,#422d39 31%,#1b1a2a 60%,#0b0e18 100%)}
+.reel-top{border:0;padding-bottom:7px;color:#bac5df;letter-spacing:.115em}
+.reel-art{inset:-1% -2% -1% 32%;overflow:visible}
+.reel-art canvas{filter:drop-shadow(0 22px 25px #070a1c60)}
+.art-ruler{display:none}.art-cross{display:none}
+.art-label{font-family:"CINI DM Sans",system-ui,sans-serif;letter-spacing:.13em;color:var(--chapter-accent);bottom:14px;right:14px}
+.sculpture-edition{position:absolute;z-index:-1;bottom:12%;right:3%;font:bold clamp(48px,10vw,145px)/1 "CINI Space",sans-serif;letter-spacing:-.09em;color:#d8ddff0c;pointer-events:none}
+.reel-copy{max-width:620px}.reel-kicker{letter-spacing:.14em}
+.reel-phrases{min-height:clamp(200px,25vw,340px)}
+.reel-phrase h2{font-size:clamp(78px,10.1vw,164px);letter-spacing:-.075em!important;text-shadow:0 8px 35px #080a1c70}
+.reel-phrase.current .kinetic-glyph{animation-duration:.94s;animation-delay:calc(36ms * var(--n))}
+.reel-phrase h2 .glyph-dot{filter:drop-shadow(0 0 16px var(--chapter-accent))}
+.reel-bottom{background:#141b2b8a;backdrop-filter:blur(18px);border:1px solid #c3cfff21;box-shadow:0 14px 35px #03071150}
+.film-step[aria-pressed=true]{box-shadow:inset 0 -2px var(--chapter-accent)}
+.reel-drag-hint,.reel-view-reset{font-family:"CINI DM Sans",system-ui,sans-serif;letter-spacing:.06em}
+.reel-intro-screen.active{background:radial-gradient(ellipse at 56% 50%,#353263,#11172c 65%,#080d17);animation:sculpture-intro 1.24s cubic-bezier(.64,.01,.2,1) forwards}
+@keyframes sculpture-intro{0%,43%{clip-path:inset(0);opacity:1}100%{clip-path:inset(0 0 100% 0 round 42px);opacity:1;visibility:hidden}}
+@media(max-width:980px) and (min-width:761px){.reel-art{inset:0 -4% 0 29%}.reel-phrases{min-height:240px}.reel-phrase h2{font-size:clamp(71px,10vw,117px)}}
+@media(max-width:760px){.reel-art{inset:0;overflow:hidden}.reel-phrases{min-height:0}.reel-phrase h2{letter-spacing:-.06em!important}.sculpture-edition{right:3%;bottom:12%;font-size:clamp(40px,15vw,70px)}.art-label{bottom:3px;right:3px;font-size:8px}.reel-top{font-size:8px}.reel-sticky{background-position:center}.reel-bottom{backdrop-filter:none}}
+@media(prefers-reduced-motion:reduce){.reel-intro-screen{display:none!important}.reel-phrase.current .kinetic-glyph{animation:none!important}}

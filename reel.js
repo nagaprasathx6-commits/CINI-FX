@@ -12,7 +12,7 @@ const palettes=[
  [[105,84,158],[240,218,255],[199,138,247]],
  [[139,77,48],[255,230,190],[244,160,106]]
 ];
-const sceneNames=["Create","Inspire","Nurture","Innovate"],artNames=["OPTICAL STUDY / 01","SIGNAL STUDY / 02","FRAME STACK / 03","FORM STUDY / 04"];
+const sceneNames=["Create","Inspire","Nurture","Innovate"],artNames=["THE ORIGIN / 01","THE CURRENT / 02","THE LAYERS / 03","THE FUSION / 04"];
 const phrases=[...document.querySelectorAll("[data-phrase]")],steps=[...document.querySelectorAll("[data-chapter]")];
 const scrub=qs("#reel-scrub"),play=qs("#reel-play"),tc=qs("#reel-time"),frameLabel=qs("#reel-frame"),pct=qs("#reel-percent"),artLabel=qs("#art-label");
 const labScrub=qs("#lab-scrub"),labPlay=qs("#lab-play"),labTime=qs("#lab-time");
@@ -62,7 +62,7 @@ function mesh(ctx,cx,cy,s,rotation,palette,form,t,wire=0,alpha=1,detail=60){
 // Smooth software rasterizer: interpolated vertex lighting and depth buffer, not flat polygons.
 // The same renderer works on browsers without WebGL and runs at a capped resolution.
 const buffers=new WeakMap();
-function smoothMesh(ctx,cx,cy,scale,rotation,palette,form,t,wire=0,alpha=1,detail=72){
+function smoothMesh(ctx,cx,cy,scale,rotation,palette,form,t,wire=0,alpha=1,detail=72,geometry=torusGeometry){
  if(alpha<.005)return;
  if(wire>.985){mesh(ctx,cx,cy,scale,rotation,palette,form,t,1,alpha,detail);return;}
  const cw=ctx.canvas.width,ch=ctx.canvas.height,rs=Math.min(1,740/Math.max(cw,ch));
@@ -71,9 +71,11 @@ function smoothMesh(ctx,cx,cy,scale,rotation,palette,form,t,wire=0,alpha=1,detai
  if(!b||b.W!==W||b.H!==H){const off=document.createElement("canvas");off.width=W;off.height=H;const c=off.getContext("2d");b={W,H,off,c,img:c.createImageData(W,H),z:new Float32Array(W*H)};buffers.set(ctx.canvas,b);}
  const px=b.img.data,zbuf=b.z;px.fill(0);zbuf.fill(-999);
  const U=Math.max(72,detail+8),V=34,vertices=[],base=palette[0],light=palette[1],accent=palette[2];
- function vert(i,j){const u=i/U*TAU,v=j/V*TAU,[pos,normal]=torusGeometry(u,v,t,form),r=rotation(...pos),n=rotation(...normal),p=projected(r,cx*rs,cy*rs,scale*rs);
+ function vert(i,j){const u=i/U*TAU,v=j/V*TAU,[pos,normal]=geometry(u,v,t,form),r=rotation(...pos),n=rotation(...normal),p=projected(r,cx*rs,cy*rs,scale*rs);
  const d=Math.max(0,dot(n,-.47,.53,.70)),spec=Math.pow(Math.max(0,dot(n,-.27,.29,.92)),24),rim=Math.pow(1-clamp(n[2]),2.8),fill=Math.max(0,dot(n,.82,-.35,.44));
- const metal=.5+.5*Math.sin(v*3+u*4+t*.4);let color=base.map((c,k)=>clamp(c*(.20+.53*d+.09*metal)+light[k]*(.31*d+spec*.72)+accent[k]*(rim*.35+fill*.13),0,255));
+ const metal=.5+.5*Math.sin(v*3+u*4+t*.4);
+ const env=geometry===torusGeometry?0:Math.pow(.5+.5*Math.cos(n[0]*5+n[1]*3+n[2]*2),7);
+ let color=base.map((c,k)=>clamp(c*(.20+.53*d+.09*metal)+light[k]*(.31*d+spec*.72+env*.31)+accent[k]*(rim*.35+fill*.20),0,255));
  return [p[0],p[1],p[2],...color,n[2]];}
  for(let i=0;i<U;i++){const row=[];for(let j=0;j<V;j++)row.push(vert(i,j));vertices.push(row);}
  function tri(a,c,d){
@@ -130,28 +132,54 @@ function signalRibbons(ctx,cx,cy,s,rot,pal,t,alpha){
  for(let k=0;k<bands;k++){const points=[];for(let i=0;i<=segments;i++)points.push(v(i/segments,k,1));ringPath(ctx,points,rgba(pal[1],.58),1.05);}
  ctx.restore();
 }
+// A solid, twisted sculptural ribbon. Closed swept surface, genuine depth,
+// smooth normals, changing material highlights, no camera frame or iris.
+function sculptureCenter(u,t,form){
+ const r=.91+.34*Math.cos(3*u+t*.26),a=2*u;
+ return [r*Math.cos(a),r*Math.sin(a),(.46+.08*form)*Math.sin(3*u+t*.26)];
+}
+const cross3=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const unit3=a=>{const l=Math.hypot(...a)||1;return a.map(x=>x/l)};
+function ribbonPoint(u,v,t,form){
+ const p=sculptureCenter(u,t,form),a=sculptureCenter(u+.001,t,form),b=sculptureCenter(u-.001,t,form);
+ const tangent=unit3(a.map((x,i)=>x-b[i])),side=unit3(cross3(tangent,[0,0,1])),up=unit3(cross3(tangent,side));
+ const twist=u*2+t*.24,c=Math.cos(twist),d=Math.sin(twist),width=.32+.055*Math.sin(3*u+t*.65),thick=.14+.045*form;
+ const x=width*Math.cos(v),y=thick*Math.sin(v);
+ return p.map((z,i)=>z+side[i]*(x*c-y*d)+up[i]*(x*d+y*c));
+}
+function ribbonGeometry(u,v,t,form){
+ const p=ribbonPoint(u,v,t,form),a=ribbonPoint(u+.002,v,t,form),b=ribbonPoint(u,v+.002,t,form),center=sculptureCenter(u,t,form);
+ let n=unit3(cross3(a.map((v,i)=>v-p[i]),b.map((v,i)=>v-p[i])));
+ if(n.reduce((z,x,i)=>z+x*(p[i]-center[i]),0)<0)n=n.map(x=>-x);
+ return [p,n];
+}
+function crystal(ctx,cx,cy,s,rot,pal,t,which,front,opacity=1){
+ const a=t*.45+which*2.24,rad=which===0?1.69:1.83,center=[rad*Math.cos(a),.72*rad*Math.sin(a),.67*Math.sin(a+which)],size=.13+which*.035;
+ const r2=makeRotation(t*.37+which, t*.62+which, t*.27);
+ const pos=[[0,1.45,0],[1,0,0],[0,0,1],[-1,0,0],[0,0,-1],[0,-1.45,0]].map(v=>rot(...r2(...v).map((v,k)=>center[k]+v*size)));
+ if((rot(...center)[2]>=0)!==front)return;
+ const faces=[[0,1,2],[0,2,3],[0,3,4],[0,4,1],[5,2,1],[5,3,2],[5,4,3],[5,1,4]].map((q,i)=>({q,i,z:q.reduce((a,k)=>a+pos[k][2],0)/3})).sort((a,b)=>a.z-b.z);
+ ctx.save();ctx.globalAlpha=opacity;
+ for(const f of faces){const [a,b,c]=f.q.map(i=>pos[i]),n=unit3(cross3(b.map((x,i)=>x-a[i]),c.map((x,i)=>x-a[i]))),l=.26+.68*Math.abs(dot(n,-.4,.65,.65));poly(ctx,[a,b,c].map(v=>projected(v,cx,cy,s)),rgb(pal[0].map((v,k)=>lerp(v,pal[1][k],l))),rgba(pal[1],.65),.45);}
+ ctx.restore();
+}
 function renderReel(now){
  const [w,h]=fit(canvas);const ctx=canvas.getContext("2d",{alpha:true});if(!ctx)return;
  ctx.clearRect(0,0,w,h);
- const p=progress,pal=mixPalette(p),t=reduced?0:now*.00045,cx=w*.51,cy=h*.51,s=Math.min(w*.29,h*.31),form=.25+.65*Math.sin(p*Math.PI*.95);
- const rot=makeRotation(.39+p*.92+pointer.y*.18+dragPitch,-.43+p*1.88+Math.sin(t*.65)*.14+pointer.x*.22+dragYaw,-.20+p*.82+Math.sin(t*.55)*.07);
- glow(ctx,cx,cy,s,pal);guide(ctx,cx,cy,s,pal,p*TAU+t*.2);
- const signalWeight=ease((p-.185)/.10)*(1-ease((p-.43)/.105)),stackWeight=ease((p-.48)/.10)*(1-ease((p-.72)/.11)),innovateWeight=ease((p-.76)/.145);
- const heroWeight=clamp(1-Math.max(signalWeight,stackWeight));
- filmOrbit(ctx,cx,cy,s,rot,pal,t+p*2,false);
- drawIris(ctx,cx,cy,s,rot,pal,t*2+p*12,1-ease((p-.16)/.105));
- if(innovateWeight>.005){const orbitRot=makeRotation(.25+p*.48+dragPitch,-.5+p*.68+dragYaw,.65+p*1.2);smoothMesh(ctx,cx+s*.28,cy-s*.23,s*.62,orbitRot,pal,.80,t+p*6,.0,innovateWeight*.72,w<600?48:64);}
- if(heroWeight>.005)smoothMesh(ctx,cx,cy,s*(1-.12*innovateWeight),rot,pal,form,t*.8+p*4,0,heroWeight,w<600?48:64);
- signalRibbons(ctx,cx,cy,s*1.03,rot,pal,t*1.4+p*2,signalWeight);
- if(stackWeight>.002)stack(ctx,cx,cy,s*.95,rot,pal,p,t,stackWeight);
- filmOrbit(ctx,cx,cy,s,rot,pal,t+p*2,true);
- // A fine optical crosshair and small stage marks anchor the motion in a camera frame.
- ctx.strokeStyle=rgba(pal[1],.34);ctx.lineWidth=.8;
- for(const [x,y,dx,dy] of [[w*.07,h*.12,17,14],[w*.93,h*.12,-17,14],[w*.07,h*.88,17,-14],[w*.93,h*.88,-17,-14]]){ctx.beginPath();ctx.moveTo(x+dx,y);ctx.lineTo(x,y);ctx.lineTo(x,y+dy);ctx.stroke();}
- canvas.dataset.rendered=String(Math.round(p*1000));
+ const p=progress,pal=mixPalette(p),t=reduced?0:now*.00038,cx=w*.51,cy=h*.49,s=Math.min(w*.32,h*.305),form=.35+.6*Math.sin(p*Math.PI*.95);
+ const rot=makeRotation(.22+p*.73+pointer.y*.3+dragPitch,-.32+p*1.78+Math.sin(t*.65)*.23+pointer.x*.35+dragYaw,-.27+p*.79+Math.sin(t*.45)*.12);
+ glow(ctx,cx,cy,s,pal);
+ const signalWeight=ease((p-.18)/.10)*(1-ease((p-.43)/.105)),stackWeight=ease((p-.48)/.10)*(1-ease((p-.72)/.11)),innovateWeight=ease((p-.76)/.145);
+ const heroWeight=clamp(1-Math.max(signalWeight,stackWeight)),crystalAlpha=.72;
+ for(let j=0;j<3;j++)crystal(ctx,cx,cy,s,rot,pal,t+p*2,j,false,crystalAlpha);
+ if(heroWeight>.005)smoothMesh(ctx,cx,cy,s*(1-.04*innovateWeight),rot,pal,form,t*.7+p*5,0,heroWeight,84,ribbonGeometry);
+ signalRibbons(ctx,cx,cy,s*1.08,rot,pal,t*1.4+p*2,signalWeight);
+ if(stackWeight>.002)stack(ctx,cx,cy,s*1.10,rot,pal,p,t,stackWeight);
+ for(let j=0;j<3;j++)crystal(ctx,cx,cy,s,rot,pal,t+p*2,j,true,crystalAlpha);
+ canvas.dataset.rendered=String(Math.round(p*1000));canvas.dataset.visual="sculpture";
 }
 function timecode(p){const total=Math.round(p*12*24),sec=Math.floor(total/24),frames=total%24;return "00:00:"+String(sec).padStart(2,"0")+":"+String(frames).padStart(2,"0");}
-function setProgress(v){progress=clamp(v);const i=Math.min(3,Math.floor(progress*4));if(i!==previousScene){previousScene=i;sticky.dataset.scene=String(i);document.body.dataset.reelScene=String(i);phrases.forEach((x,k)=>{x.classList.toggle("current",k===i);x.setAttribute("aria-hidden",String(k!==i));});steps.forEach((b,k)=>b.setAttribute("aria-pressed",String(k===i)));frameLabel.textContent="FRAME 0"+(i+1)+" / 04";artLabel.textContent=artNames[i];}
+function setProgress(v){progress=clamp(v);const i=Math.min(3,Math.floor(progress*4));if(i!==previousScene){previousScene=i;sticky.dataset.scene=String(i);document.body.dataset.reelScene=String(i);phrases.forEach((x,k)=>{x.classList.toggle("current",k===i);x.setAttribute("aria-hidden",String(k!==i));});steps.forEach((b,k)=>b.setAttribute("aria-pressed",String(k===i)));frameLabel.textContent="CHAPTER 0"+(i+1)+" / 04";artLabel.textContent=artNames[i];}
  scrub.value=Math.round(progress*1000);scrub.setAttribute("aria-valuetext",sceneNames[i]+" — "+Math.round(progress*100)+" percent");tc.textContent=timecode(progress);pct.textContent=String(Math.round(progress*100)).padStart(2,"0")+"%";sticky.style.setProperty("--progress",progress);sticky.dataset.progress=progress.toFixed(3);
 }
 function metrics(){const r=shell.getBoundingClientRect(),top=Number.parseFloat(getComputedStyle(sticky).top)||0,start=scrollY+r.top-top,travel=Math.max(0,shell.offsetHeight-sticky.offsetHeight);return {start,travel,top};}
