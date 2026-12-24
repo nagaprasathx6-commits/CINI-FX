@@ -7,7 +7,7 @@ const intro=document.querySelector(".reel-intro-screen");
 if(intro&&!reduced){try{if(!sessionStorage.getItem("cinifx-reel-intro")){sessionStorage.setItem("cinifx-reel-intro","1");intro.classList.add("active");}}catch{intro.classList.add("active");}}
 const clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n)),lerp=(a,b,t)=>a+(b-a)*t,ease=t=>{t=clamp(t);return t*t*(3-2*t)},TAU=Math.PI*2;
 const palettes=[
- [[108,116,160],[225,232,255],[152,135,240]],
+ [[63,91,182],[226,239,255],[124,158,255]],
  [[37,117,128],[218,255,245],[81,216,202]],
  [[105,84,158],[240,218,255],[199,138,247]],
  [[139,77,48],[255,230,190],[244,160,106]]
@@ -16,12 +16,13 @@ const sceneNames=["Create","Inspire","Nurture","Innovate"],artNames=["THE ORIGIN
 const phrases=[...document.querySelectorAll("[data-phrase]")],steps=[...document.querySelectorAll("[data-chapter]")];
 const scrub=qs("#reel-scrub"),play=qs("#reel-play"),tc=qs("#reel-time"),frameLabel=qs("#reel-frame"),pct=qs("#reel-percent"),artLabel=qs("#art-label");
 const labScrub=qs("#lab-scrub"),labPlay=qs("#lab-play"),labTime=qs("#lab-time");
+let finishIndex=0,qualityScale=1,renderCost=0;
 let progress=0,previousScene=-1,visible=true,playing=false,raf=0,last=0,lastRender=0,pointer={x:0,y:0},pointerAim={x:0,y:0},previewManual=false,playStarted=0,drag=null,dragYaw=0,dragPitch=0;
 let labVisible=false,labPlaying=false,labStart=0,labRaf=0,labValue=0,labLast=0,labDrag=null,labYaw=0,labPitch=0;
 function rgb(c){return "rgb("+c.map(v=>Math.round(clamp(v,0,255))).join(",")+")";}
 function rgba(c,a){return "rgba("+c.map(v=>Math.round(clamp(v,0,255))).join(",")+","+clamp(a)+")";}
 function mixPalette(p){const i=Math.min(3,Math.floor(p*4)),n=Math.min(3,i+1),s=ease((p*4-i-.62)/.38);return palettes[i].map((a,j)=>a.map((v,k)=>lerp(v,palettes[n][j][k],s)));}
-function fit(c){const r=c.getBoundingClientRect(),scale=Math.min(devicePixelRatio||1,1.3,1050/Math.max(r.width,r.height,1));const w=Math.max(1,Math.round(r.width*scale)),h=Math.max(1,Math.round(r.height*scale));if(c.width!==w||c.height!==h){c.width=w;c.height=h;}return [w,h];}
+function fit(c){const r=c.getBoundingClientRect(),scale=Math.min(Math.max(devicePixelRatio||1,1.15),1.8,1600/Math.max(r.width,r.height,1));const w=Math.max(1,Math.round(r.width*scale)),h=Math.max(1,Math.round(r.height*scale));if(c.width!==w||c.height!==h){c.width=w;c.height=h;}return [w,h];}
 function makeRotation(ax,ay,az){const cx=Math.cos(ax),sx=Math.sin(ax),cy=Math.cos(ay),sy=Math.sin(ay),cz=Math.cos(az),sz=Math.sin(az);return (x,y,z)=>{let a=x*cy+z*sy,c=-x*sy+z*cy,b=y*cx-c*sx;c=y*sx+c*cx;return [a*cz-b*sz,a*sz+b*cz,c];}}
 function projected(v,cx,cy,scale){const f=4.5/(4.5-v[2]);return [cx+v[0]*scale*f,cy-v[1]*scale*f,v[2]];}
 function dot(v,a,b,c){return v[0]*a+v[1]*b+v[2]*c;}
@@ -65,17 +66,31 @@ const buffers=new WeakMap();
 function smoothMesh(ctx,cx,cy,scale,rotation,palette,form,t,wire=0,alpha=1,detail=72,geometry=torusGeometry){
  if(alpha<.005)return;
  if(wire>.985){mesh(ctx,cx,cy,scale,rotation,palette,form,t,1,alpha,detail);return;}
- const cw=ctx.canvas.width,ch=ctx.canvas.height,rs=Math.min(1,740/Math.max(cw,ch));
+ const cw=ctx.canvas.width,ch=ctx.canvas.height,rs=Math.min(1,(geometry===torusGeometry?800:(cw<700?980:1400)*qualityScale)/Math.max(cw,ch));
  const W=Math.max(1,Math.round(cw*rs)),H=Math.max(1,Math.round(ch*rs));
  let b=buffers.get(ctx.canvas);
  if(!b||b.W!==W||b.H!==H){const off=document.createElement("canvas");off.width=W;off.height=H;const c=off.getContext("2d");b={W,H,off,c,img:c.createImageData(W,H),z:new Float32Array(W*H)};buffers.set(ctx.canvas,b);}
  const px=b.img.data,zbuf=b.z;px.fill(0);zbuf.fill(-999);
- const U=Math.max(72,detail+8),V=34,vertices=[],base=palette[0],light=palette[1],accent=palette[2];
+ const U=Math.max(72,detail+8),V=geometry===torusGeometry?34:48,vertices=[],base=palette[0],light=palette[1],accent=palette[2];
  function vert(i,j){const u=i/U*TAU,v=j/V*TAU,[pos,normal]=geometry(u,v,t,form),r=rotation(...pos),n=rotation(...normal),p=projected(r,cx*rs,cy*rs,scale*rs);
  const d=Math.max(0,dot(n,-.47,.53,.70)),spec=Math.pow(Math.max(0,dot(n,-.27,.29,.92)),24),rim=Math.pow(1-clamp(n[2]),2.8),fill=Math.max(0,dot(n,.82,-.35,.44));
  const metal=.5+.5*Math.sin(v*3+u*4+t*.4);
  const env=geometry===torusGeometry?0:Math.pow(.5+.5*Math.cos(n[0]*5+n[1]*3+n[2]*2),7);
- let color=base.map((c,k)=>clamp(c*(.20+.53*d+.09*metal)+light[k]*(.31*d+spec*.72+env*.31)+accent[k]*(rim*.35+fill*.20),0,255));
+ let color;
+ if(geometry===torusGeometry){color=base.map((c,k)=>clamp(c*(.20+.53*d+.09*metal)+light[k]*(.31*d+spec*.72)+accent[k]*(rim*.35+fill*.20),0,255));}
+ else {
+  // Directional studio softboxes, physically inspired Fresnel, colored bounce.
+  const reflectY=2*n[2]*n[1],reflectX=2*n[2]*n[0],fresnel=Math.pow(1-clamp(Math.abs(n[2])),3);
+  const panel=Math.exp(-Math.pow((reflectX+.46)/.29,4))*Math.exp(-Math.pow((reflectY-.33)/.65,4));
+  const edgePanel=Math.exp(-Math.pow((reflectY+.55)/.14,2))*.65;
+  const hue=.5+.5*Math.sin(u*2+v+t*.1),fine=.025*Math.sin(u*58+v*12);
+  color=base.map((c,k)=>{
+    const iridescent=lerp(accent[k],light[k],hue);
+    if(finishIndex===1)return clamp(c*(.06+.16*d)+light[k]*(panel*.92+edgePanel*.38+spec*.45)+accent[k]*(fresnel*.48+fill*.13)+iridescent*.09,0,255);
+    if(finishIndex===2)return clamp(c*(.12+.24*d+fine)+light[k]*(panel*.13+spec*.46)+accent[k]*(fresnel*.56+fill*.28)+iridescent*.13,0,255);
+    return clamp(c*(.18+.48*d+fine)+light[k]*(.28*d+panel*.56+edgePanel*.25+spec*.39)+iridescent*(.15+fresnel*.36)+accent[k]*fill*.18,0,255);
+  });
+ }
  return [p[0],p[1],p[2],...color,n[2]];}
  for(let i=0;i<U;i++){const row=[];for(let j=0;j<V;j++)row.push(vert(i,j));vertices.push(row);}
  function tri(a,c,d){
@@ -135,7 +150,7 @@ function signalRibbons(ctx,cx,cy,s,rot,pal,t,alpha){
 // A solid, twisted sculptural ribbon. Closed swept surface, genuine depth,
 // smooth normals, changing material highlights, no camera frame or iris.
 function sculptureCenter(u,t,form){
- const r=.91+.34*Math.cos(3*u+t*.26),a=2*u;
+ const r=.88+.41*Math.cos(3*u+t*.26),a=2*u;
  return [r*Math.cos(a),r*Math.sin(a),(.46+.08*form)*Math.sin(3*u+t*.26)];
 }
 const cross3=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
@@ -143,7 +158,7 @@ const unit3=a=>{const l=Math.hypot(...a)||1;return a.map(x=>x/l)};
 function ribbonPoint(u,v,t,form){
  const p=sculptureCenter(u,t,form),a=sculptureCenter(u+.001,t,form),b=sculptureCenter(u-.001,t,form);
  const tangent=unit3(a.map((x,i)=>x-b[i])),side=unit3(cross3(tangent,[0,0,1])),up=unit3(cross3(tangent,side));
- const twist=u*2+t*.24,c=Math.cos(twist),d=Math.sin(twist),width=.32+.055*Math.sin(3*u+t*.65),thick=.14+.045*form;
+ const twist=u*2+t*.24,c=Math.cos(twist),d=Math.sin(twist),width=.37+.07*Math.sin(3*u+t*.65),thick=.095+.04*form;
  const x=width*Math.cos(v),y=thick*Math.sin(v);
  return p.map((z,i)=>z+side[i]*(x*c-y*d)+up[i]*(x*d+y*c));
 }
@@ -166,17 +181,17 @@ function crystal(ctx,cx,cy,s,rot,pal,t,which,front,opacity=1){
 function renderReel(now){
  const [w,h]=fit(canvas);const ctx=canvas.getContext("2d",{alpha:true});if(!ctx)return;
  ctx.clearRect(0,0,w,h);
- const p=progress,pal=mixPalette(p),t=reduced?0:now*.00038,cx=w*.51,cy=h*.49,s=Math.min(w*.32,h*.305),form=.35+.6*Math.sin(p*Math.PI*.95);
+ const p=progress,raw=mixPalette(p),pal=finishIndex===1?[raw[0].map((v,i)=>lerp(v,[118,132,152][i],.66)),[239,249,255],raw[2]]:finishIndex===2?[raw[0].map(v=>v*.44),raw[1].map(v=>v*.70),raw[2]]:raw,t=reduced?0:now*.00038,cx=w*.51,cy=h*.49,s=Math.min(w*.32,h*.305),form=.35+.6*Math.sin(p*Math.PI*.95);
  const rot=makeRotation(.22+p*.73+pointer.y*.3+dragPitch,-.32+p*1.78+Math.sin(t*.65)*.23+pointer.x*.35+dragYaw,-.27+p*.79+Math.sin(t*.45)*.12);
  glow(ctx,cx,cy,s,pal);
  const signalWeight=ease((p-.18)/.10)*(1-ease((p-.43)/.105)),stackWeight=ease((p-.48)/.10)*(1-ease((p-.72)/.11)),innovateWeight=ease((p-.76)/.145);
  const heroWeight=clamp(1-Math.max(signalWeight,stackWeight)),crystalAlpha=.72;
  for(let j=0;j<3;j++)crystal(ctx,cx,cy,s,rot,pal,t+p*2,j,false,crystalAlpha);
- if(heroWeight>.005)smoothMesh(ctx,cx,cy,s*(1-.04*innovateWeight),rot,pal,form,t*.7+p*5,0,heroWeight,84,ribbonGeometry);
+ if(heroWeight>.005)smoothMesh(ctx,cx,cy,s*(1-.04*innovateWeight),rot,pal,form,t*.7+p*5,0,heroWeight,108,ribbonGeometry);
  signalRibbons(ctx,cx,cy,s*1.08,rot,pal,t*1.4+p*2,signalWeight);
  if(stackWeight>.002)stack(ctx,cx,cy,s*1.10,rot,pal,p,t,stackWeight);
  for(let j=0;j<3;j++)crystal(ctx,cx,cy,s,rot,pal,t+p*2,j,true,crystalAlpha);
- canvas.dataset.rendered=String(Math.round(p*1000));canvas.dataset.visual="sculpture";
+ canvas.dataset.rendered=String(Math.round(p*1000));canvas.dataset.visual="atelier";canvas.dataset.finish=["Opal","Chrome","Obsidian"][finishIndex];
 }
 function timecode(p){const total=Math.round(p*12*24),sec=Math.floor(total/24),frames=total%24;return "00:00:"+String(sec).padStart(2,"0")+":"+String(frames).padStart(2,"0");}
 function setProgress(v){progress=clamp(v);const i=Math.min(3,Math.floor(progress*4));if(i!==previousScene){previousScene=i;sticky.dataset.scene=String(i);document.body.dataset.reelScene=String(i);phrases.forEach((x,k)=>{x.classList.toggle("current",k===i);x.setAttribute("aria-hidden",String(k!==i));});steps.forEach((b,k)=>b.setAttribute("aria-pressed",String(k===i)));frameLabel.textContent="CHAPTER 0"+(i+1)+" / 04";artLabel.textContent=artNames[i];}
@@ -188,7 +203,7 @@ function jump(v,doScroll=true){setProgress(v);if(!reduced&&doScroll){const m=met
 function setPlaying(x){playing=x;play.setAttribute("aria-pressed",String(x));play.textContent=x?"Ⅱ Pause reel":"▶ Play reel";if(x){if(progress>.995)jump(0);playStarted=performance.now()-progress*12000;wake();}}
 function tick(now){raf=0;if(!visible&&!playing)return;if(playing){const p=clamp((now-playStarted)/12000);if(p>=1){jump(1);setPlaying(false);}else{setProgress(p);if(!reduced){const m=metrics();previewManual=true;window.scrollTo({top:m.start+p*m.travel,behavior:"instant"});requestAnimationFrame(()=>previewManual=false);}}}
  if(!reduced){pointer.x=lerp(pointer.x,pointerAim.x,.08);pointer.y=lerp(pointer.y,pointerAim.y,.08);}
- if(now-lastRender>37){renderReel(now);lastRender=now;}
+ if(now-lastRender>37){const began=performance.now();renderReel(now);renderCost=renderCost*.9+(performance.now()-began)*.1;if(renderCost>38)qualityScale=Math.max(.65,qualityScale-.012);else if(renderCost<18)qualityScale=Math.min(1,qualityScale+.006);lastRender=now;}
  if(!raf&&((visible&&!reduced)||playing))raf=requestAnimationFrame(tick);
 }
 function wake(){if(!raf&&(visible||playing))raf=requestAnimationFrame(tick);}
@@ -205,6 +220,9 @@ sticky.addEventListener("pointerleave",()=>{pointerAim.x=0;pointerAim.y=0;});
 const art=document.getElementById("reel-art"),resetView=document.getElementById("reset-view");
 function reset3D(){dragYaw=0;dragPitch=0;renderReel(performance.now());wake();}
 resetView.onclick=e=>{e.stopPropagation();reset3D();};
+const finishes=[...document.querySelectorAll("[data-finish]")];
+finishes.forEach((button,i)=>button.addEventListener("click",e=>{e.stopPropagation();finishIndex=i;finishes.forEach((b,k)=>b.setAttribute("aria-pressed",String(k===i)));renderReel(performance.now());wake();}));
+
 art.addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;setPlaying(false);drag={id:e.pointerId,x:e.clientX,y:e.clientY};art.setPointerCapture(e.pointerId);art.classList.add("grabbing");});
 art.addEventListener("pointermove",e=>{if(!drag||e.pointerId!==drag.id)return;dragYaw+=(e.clientX-drag.x)*.009;dragPitch=clamp(dragPitch+(e.clientY-drag.y)*.007,-1.15,1.15);drag.x=e.clientX;drag.y=e.clientY;sticky.dataset.orbit=dragYaw.toFixed(3);if(reduced)renderReel(performance.now());wake();});
 function endDrag(){drag=null;art.classList.remove("grabbing");}art.addEventListener("pointerup",endDrag);art.addEventListener("pointercancel",endDrag);

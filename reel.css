@@ -194,3 +194,29 @@
 @media(max-width:980px) and (min-width:761px){.reel-art{inset:0 -4% 0 29%}.reel-phrases{min-height:240px}.reel-phrase h2{font-size:clamp(71px,10vw,117px)}}
 @media(max-width:760px){.reel-art{inset:0;overflow:hidden}.reel-phrases{min-height:0}.reel-phrase h2{letter-spacing:-.06em!important}.sculpture-edition{right:3%;bottom:12%;font-size:clamp(40px,15vw,70px)}.art-label{bottom:3px;right:3px;font-size:8px}.reel-top{font-size:8px}.reel-sticky{background-position:center}.reel-bottom{backdrop-filter:none}}
 @media(prefers-reduced-motion:reduce){.reel-intro-screen{display:none!important}.reel-phrase.current .kinetic-glyph{animation:none!important}}
+
+/* Atelier edition — one art-directed composition and selectable live materials. */
+.reel-sticky{background:radial-gradient(ellipse at 77% 42%,#274b88 0%,#192843 35%,#101827 61%,#090e17 100%)}
+.reel-art{inset:-1% -2% -1% 32%;overflow:visible}
+.reel-art canvas{filter:drop-shadow(0 30px 26px #02081577)}
+.reel-sticky[data-scene="0"]{--chapter-accent:#a7c4ff}
+body[data-reel-scene="0"]{--chapter-accent:#a7c4ff}
+.sculpture-edition{font-size:clamp(65px,12vw,180px);right:0;bottom:13%;font-weight:700;color:#d8e5ff09;letter-spacing:-.095em}
+.hero-brand{display:block;font:700 clamp(21px,2.3vw,34px)/1 "CINI Space",sans-serif;letter-spacing:-.055em;color:#f3f6ff;margin:0 0 16px}
+.hero-brand b{color:var(--chapter-accent);font-weight:700}
+.reel-phrase h2{letter-spacing:-.075em!important;font-size:clamp(78px,10vw,160px);line-height:.94;text-shadow:0 8px 25px #04091666}
+.reel-kicker{margin-bottom:12px}
+.reel-phrases{min-height:clamp(185px,23vw,310px)}
+.reel-top,.reel-bottom{font-family:"CINI DM Sans",system-ui,sans-serif}
+.finish-controls{position:absolute;top:13px;left:6px;display:flex;align-items:center;gap:5px;z-index:4;padding:4px;border:1px solid #b6caff28;border-radius:999px;background:#0f172bbb;backdrop-filter:blur(15px);font-family:"CINI DM Sans",system-ui,sans-serif}
+.finish-controls button{display:flex;align-items:center;justify-content:center;gap:6px;color:#b5bdd0;background:transparent;border:1px solid transparent;border-radius:999px;padding:8px 12px;font-size:10px;font-weight:600;cursor:pointer;min-height:34px;transition:background .25s,color .25s,border .25s}
+.finish-controls button[aria-pressed=true]{color:#f1f5ff;border-color:#c0d4ff50;background:#c3d4ff24}
+.finish-controls i{width:11px;height:11px;border-radius:50%;background:linear-gradient(140deg,#f5f8ff,#889ede 55%,#c0e2f3);box-shadow:0 0 0 1px #d3e6ff35}
+.finish-controls button:nth-child(2) i{background:linear-gradient(125deg,#f3f7ff 0,#4c5873 35%,#f7f9ff 52%,#343a4e 66%,#c4cde2)}
+.finish-controls button:nth-child(3) i{background:linear-gradient(140deg,#7a8cb1,#111722 50%,#344664)}
+.finish-controls button:hover{background:#d3e0ff20;color:white}
+.reel-bottom{background:#101a2b8a;border-color:#adc5ff28;box-shadow:0 16px 34px #02071160}
+.reel-view-reset{top:13px;right:6px}
+@media(max-width:980px) and (min-width:761px){.finish-controls{left:12%;}.reel-art{inset:0 -3% 0 29%}.reel-phrases{min-height:220px}}
+@media(max-width:760px){.reel-art{inset:0;overflow:hidden}.finish-controls{top:5px;left:3px;gap:2px;padding:3px;backdrop-filter:none}.finish-controls button{min-height:27px;padding:4px 6px;font-size:9px;gap:4px}.finish-controls i{width:8px;height:8px}.hero-brand{font-size:17px;margin-bottom:6px}.reel-kicker{margin-bottom:5px}.reel-phrases{min-height:0}.reel-view-reset{top:5px;right:3px}.sculpture-edition{font-size:clamp(40px,15vw,70px);bottom:10%;right:3%}}
+@media(max-width:350px){.finish-controls button{font-size:8px;padding:4px 5px}.reel-view-reset{font-size:8px;padding:4px 5px}.hero-brand{font-size:15px}}
