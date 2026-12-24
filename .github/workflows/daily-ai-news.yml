@@ -1,11 +1,9 @@
-name: Daily CINI FX AI news
+name: Deploy CINI FX website
 on:
   push:
     branches: [main]
     paths-ignore:
       - ai-news.json
-  schedule:
-    - cron: '5 3 * * *'
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,28 +15,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     permissions:
-      contents: write
+      contents: read
     steps:
       - uses: actions/checkout@v6
-      - name: Refresh official news feeds
-        if: github.event_name != 'push' || hashFiles('ai-news.json') == ''
-        run: python3 news_refresh.py
-      - name: Record latest dated news on schedule
-        if: github.event_name != 'push'
-        run: |
-          git config user.name "CINI FX News Bot"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add ai-news.json
-          if ! git diff --cached --quiet; then
-            git commit -m "Refresh official AI news snapshot"
-            git push origin HEAD:main
-          fi
       - name: Assemble and validate static site
         shell: bash
         run: |
           node --check app.js
           node --check hub.js
-          python3 -m json.tool ai-news.json > /dev/null
+          node --check dash.js
+          node --check motion-ui.js
           mkdir -p dist
           shopt -s nullglob
           cp *.html *.css *.js *.svg *.webp *.jpg *.json dist/
