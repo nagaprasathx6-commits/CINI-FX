@@ -7,12 +7,12 @@ const intro=document.querySelector(".reel-intro-screen");
 if(intro&&!reduced){try{if(!sessionStorage.getItem("cinifx-reel-intro")){sessionStorage.setItem("cinifx-reel-intro","1");intro.classList.add("active");}}catch{intro.classList.add("active");}}
 const clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n)),lerp=(a,b,t)=>a+(b-a)*t,ease=t=>{t=clamp(t);return t*t*(3-2*t)},TAU=Math.PI*2;
 const palettes=[
- [[40,128,168],[229,253,255],[114,229,239]],
- [[43,131,106],[231,255,235],[138,239,188]],
- [[156,104,45],[255,244,210],[255,203,109]],
- [[169,85,78],[255,239,223],[255,184,154]]
+ [[36,103,174],[229,248,255],[113,231,247]],
+ [[23,142,128],[231,255,246],[155,244,198]],
+ [[166,95,20],[255,246,222],[255,205,100]],
+ [[144,60,111],[255,236,245],[255,164,194]]
 ];
-const sceneNames=["Create","Inspire","Nurture","Innovate"],artNames=["THE ORIGIN / 01","THE CURRENT / 02","THE LAYERS / 03","THE FUSION / 04"];
+const sceneNames=["Create","Inspire","Nurture","Innovate"],artNames=["01 / TITLE DESIGN","02 / SIGNAL & CODE","03 / COMPOSITE LAYERS","04 / FINAL MASTER"];
 const phrases=[...document.querySelectorAll("[data-phrase]")],steps=[...document.querySelectorAll("[data-chapter]")];
 const scrub=qs("#reel-scrub"),play=qs("#reel-play"),tc=qs("#reel-time"),frameLabel=qs("#reel-frame"),pct=qs("#reel-percent"),artLabel=qs("#art-label");
 const labScrub=qs("#lab-scrub"),labPlay=qs("#lab-play"),labTime=qs("#lab-time");
@@ -178,20 +178,147 @@ function crystal(ctx,cx,cy,s,rot,pal,t,which,front,opacity=1){
  for(const f of faces){const [a,b,c]=f.q.map(i=>pos[i]),n=unit3(cross3(b.map((x,i)=>x-a[i]),c.map((x,i)=>x-a[i]))),l=.26+.68*Math.abs(dot(n,-.4,.65,.65));poly(ctx,[a,b,c].map(v=>projected(v,cx,cy,s)),rgb(pal[0].map((v,k)=>lerp(v,pal[1][k],l))),rgba(pal[1],.65),.45);}
  ctx.restore();
 }
+// ORIGINAL 3D TITLE SYSTEM: polygon letters cut from beveled solid metal.
+// Each face is projected and depth-sorted in camera space. The custom glyphs
+// spell CINI / FX at every stage; the chapter changes lighting and assembly.
+// No camera or random geometry, and no static picture of a logo.
+const logoGlyphs={
+ C:[[1,.82],[.76,1],[.25,1],[0,.74],[0,.26],[.25,0],[.76,0],[1,.18],[.77,.39],[.62,.28],[.35,.28],[.27,.38],[.27,.62],[.35,.72],[.62,.72],[.77,.61]],
+ I:[[0,0],[1,0],[1,1],[0,1]],
+ N:[[0,0],[.27,0],[.27,.57],[.74,0],[1,0],[1,1],[.73,1],[.73,.44],[.26,1],[0,1]],
+ F:[[0,0],[.28,0],[.28,.39],[.88,.39],[.88,.65],[.28,.65],[.28,.75],[1,.75],[1,1],[0,1]],
+ X:[[0,0],[.32,0],[.5,.29],[.68,0],[1,0],[.66,.51],[1,1],[.68,1],[.5,.71],[.32,1],[0,1],[.34,.51]]
+};
+const titleParts=[
+ {g:"C",x:-1.52,y:.08,w:.91,h:1.02},{g:"I",x:-.49,y:.08,w:.28,h:1.02},
+ {g:"N",x:-.08,y:.08,w:.98,h:1.02},{g:"I",x:1.03,y:.08,w:.28,h:1.02},
+ {g:"F",x:-1.35,y:-1.18,w:1.16,h:1.10},{g:"X",x:-.01,y:-1.18,w:1.32,h:1.10}
+];
+const faceNormal=(a,b,c)=>unit3(cross3(b.map((v,i)=>v-a[i]),c.map((v,i)=>v-a[i])));
+function area2(points){return points.reduce((a,p,i)=>{const q=points[(i+1)%points.length];return a+p[0]*q[1]-p[1]*q[0]},0);}
+function titleSolid(faces,outline,zf,zb,material,tag,wire=0,bevel=.035){
+ // Maintain outward winding; the front outline has an inset bevel lip.
+ let p=area2(outline)<0?[...outline].reverse():outline;
+ const n=p.length,c=[p.reduce((a,q)=>a+q[0],0)/n,p.reduce((a,q)=>a+q[1],0)/n];
+ // Use a scaled face profile; a small bevel keeps concave letters readable
+ // and creates an actual highlight-catching sloped surface.
+ const pInset=p.map(q=>[lerp(q[0],c[0],bevel),lerp(q[1],c[1],bevel)]);
+ const front=pInset.map(q=>[...q,zf]),back=p.map(q=>[...q,zb]),edge=p.map(q=>[...q,zf-.06]);
+ faces.push({verts:front,normal:[0,0,1],material,kind:"face",wire,tag});
+ faces.push({verts:[...back].reverse(),normal:[0,0,-1],material,kind:"back",wire,tag});
+ for(let i=0;i<n;i++){
+  const j=(i+1)%n;
+  const bevelFace=[front[i],edge[i],edge[j],front[j]],side=[edge[i],back[i],back[j],edge[j]];
+  faces.push({verts:bevelFace,normal:faceNormal(...bevelFace),material,kind:"bevel",wire,tag});
+  faces.push({verts:side,normal:faceNormal(...side),material,kind:"side",wire,tag});
+ }
+}
+function titleBox(faces,x,y,w,h,z,depth,mat,tag,wire=0){
+ const p=[[x,y],[x+w,y],[x+w,y+h],[x,y+h]];
+ titleSolid(faces,p,z+depth,z,mat,tag,wire,.025);
+}
+function stageIdentity(faces,chapter,p,t,pal,wire){
+ // A dimensional editing timeline: picture, effects and data tracks. Short
+ // segments mark the four creative stages, never an aperture or orb.
+ const rail=[pal[0].map(v=>v*.29),pal[1].map(v=>v*.62),pal[2].map(v=>v*.82)];
+ titleBox(faces,-1.84,-1.48,3.60,.075,-.70,.11,rail,"rail",wire);
+ titleBox(faces,-1.84,1.33,3.60,.045,-.70,.08,rail,"top",wire);
+ for(let k=0;k<5;k++){
+  const start=-1.83+k*.72,active=k<=chapter;
+  titleBox(faces,start,-1.70,.61,.105,-.59,.1,active?pal:rail,"timeline",wire);
+ }
+ // The filmstrip geometry is a pair of top/bottom edit tracks with tick
+ // marks. Depth in the backing keeps the foreground letters uncluttered.
+ for(let k=0;k<13;k++){
+  const x=-1.80+k*.279;
+  const hh=k%3===0?.10:.045;
+  titleBox(faces,x,1.44,.018,hh,-.77,.16,rail,"tick",wire);
+ }
+ if(chapter===1){
+  // Code brackets on the negative space of the studio title.
+  for(let side of [-1,1]){
+   const x=side<0?-1.91:1.70,y=.36;
+   titleBox(faces,x,y,.055,.52,-.35,.08,pal,"signal",wire);
+   titleBox(faces,side<0?x:x-.15,y+.47,.20,.05,-.35,.08,pal,"signal",wire);
+   titleBox(faces,side<0?x:x-.15,y,.20,.05,-.35,.08,pal,"signal",wire);
+  }
+ }
+ if(chapter===2||chapter===3){
+  // Layered picture planes behind the typography as an actual compositing
+  // stack. Each thin panel is offset in z, never occluding the letter faces.
+  for(let k=0;k<2+Number(chapter===3);k++){
+   const dx=(k+1)*.095,dy=(k+1)*.075,z=-.80-k*.18,alphaMat=[pal[0].map(v=>v*.24),pal[1].map(v=>v*.47),pal[2].map(v=>v*.67)];
+   titleBox(faces,-1.77+dx,1.20+dy,3.34,.027,z,.07,alphaMat,"layer",wire);
+   titleBox(faces,-1.77+dx,-1.34+dy,3.34,.027,z,.07,alphaMat,"layer",wire);
+   titleBox(faces,-1.77+dx,-1.34+dy,.025,2.57,z,.07,alphaMat,"layer",wire);
+   titleBox(faces,1.55+dx,-1.34+dy,.025,2.57,z,.07,alphaMat,"layer",wire);
+  }
+ }
+}
+function titleMaterial(raw,finish,accent=false){
+ const key=accent?raw[2]:raw[0],lit=raw[1],accentCol=raw[2];
+ if(finish===1)return [[112,127,158],[238,246,255],accentCol];
+ if(finish===2)return [[24,39,66],[151,181,210],accentCol];
+ return [key.map((c,i)=>lerp(c,lit[i],accent?.14:.42)),lit,accentCol];
+}
+function drawTitle(ctx,cx,cy,s,rot,pal,chapter,t,p,wire=0,labMode=false){
+ const faces=[],phase=p*4-chapter,soft=Math.sin(Math.PI*phase)**2,material=finishIndex;
+ stageIdentity(faces,chapter,p,t,pal,wire);
+ for(let i=0;i<titleParts.length;i++){
+  const g=titleParts[i],iter=(i-2.5),lift=labMode?0:soft*.12*Math.sin(t*.6+iter*.8),sep=labMode?0:soft*.045*iter;
+  const z=.18+.06*Math.cos(i*.9+t*.55)+lift;
+  const stretch=1+soft*(chapter===3?.08:.025),ox=g.x*stretch+sep,oy=g.y+(chapter===2?soft*.045*(i<4?1:-1):0);
+  const mat=titleMaterial(pal,material,i>=4);
+  const outline=logoGlyphs[g.g].map(([x,y])=>[ox+x*g.w,oy+y*g.h]);
+  titleSolid(faces,outline,z+.16,z-.37,mat,"letter",wire,.047);
+ }
+ const transformed=faces.map(f=>{
+  const points3=f.verts.map(v=>rot(...v)),points=points3.map(v=>projected(v,cx,cy,s)),n=unit3(rot(...f.normal)),z=points3.reduce((a,v)=>a+v[2],0)/points3.length;
+  return {...f,n,points,z};
+ }).filter(f=>wire>.65||f.n[2]>-.11).sort((a,b)=>a.z-b.z);
+ // Contact shadow is anchored to the rail; two separate light pools give
+ // more credible falloff than a colour-filled stage.
+ ctx.save();let shadow=ctx.createRadialGradient(cx,cy+s*1.46,s*.12,cx,cy+s*1.46,s*1.9);
+ shadow.addColorStop(0,"rgba(1,5,14,.66)");shadow.addColorStop(.45,"rgba(1,5,14,.34)");shadow.addColorStop(1,"rgba(1,5,14,0)");
+ ctx.translate(cx,cy+s*1.46);ctx.scale(1,.24);ctx.translate(-cx,-(cy+s*1.46));ctx.fillStyle=shadow;ctx.fillRect(cx-s*2.1,cy-s*.65,s*4.2,s*4.2);ctx.restore();
+ for(const f of transformed){
+  const pts=f.points,n=f.n,base=f.material[0],light=f.material[1],accent=f.material[2],isLetter=f.tag==="letter",front=f.kind==="face";
+  const direct=Math.max(0,dot(n,-.51,.66,.56)),fill=Math.max(0,dot(n,.83,.06,.55)),rim=Math.pow(1-Math.abs(n[2]),2.5),spec=Math.pow(Math.max(0,dot(n,-.24,.34,.91)),20);
+  const gloss=material===1?.56:material===2?.12:.30;
+  const shade=f.kind==="bevel"?.84:front?.70:.39;
+  const col=base.map((v,k)=>clamp(v*(shade+.26*direct)+light[k]*(.11*direct+gloss*spec)+accent[k]*(.17*rim+.07*fill),0,255));
+  const xs=pts.map(q=>q[0]),ys=pts.map(q=>q[1]),minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
+  if(wire<.99){
+   const gr=ctx.createLinearGradient(minX,minY,maxX+1,maxY+1);
+   const highlight=col.map((v,k)=>clamp(v*(front?1.08:1.12)+light[k]*(isLetter?.10:.025),0,255)),dark=col.map(v=>v*(front?.69:.54));
+   gr.addColorStop(0,rgb(highlight));
+   if(front&&isLetter){
+    gr.addColorStop(.17,rgb(col.map((v,k)=>lerp(v,light[k],material===2?.12:material===1?.45:.30))));
+    gr.addColorStop(.33,rgb(col));
+    gr.addColorStop(.47,rgb(col.map(v=>v*(material===1?.60:.78))));
+    gr.addColorStop(.61,rgb(col.map((v,k)=>lerp(v,light[k],material===1?.42:.17))));
+   }else gr.addColorStop(.5,rgb(col));
+   gr.addColorStop(1,rgb(dark));
+   ctx.globalAlpha=1-wire*.78;
+   poly(ctx,pts,gr,rgba(light,f.kind==="bevel"?.46:front?.21:.11),front?1:.65);
+  }
+  if(wire>.008){
+   ctx.globalAlpha=(wire*.85+.08)*clamp(n[2]+1,.25,1);
+   poly(ctx,pts,null,rgba(accent,.9),.65+wire*.6);
+  }
+ }
+ ctx.globalAlpha=1;
+}
 function renderReel(now){
- const [w,h]=fit(canvas);const ctx=canvas.getContext("2d",{alpha:true});if(!ctx)return;
+ const [w,h]=fit(canvas),ctx=canvas.getContext("2d",{alpha:true});if(!ctx)return;
  ctx.clearRect(0,0,w,h);
- const p=progress,raw=mixPalette(p),pal=finishIndex===1?[raw[0].map((v,i)=>lerp(v,[118,132,152][i],.66)),[239,249,255],raw[2]]:finishIndex===2?[raw[0].map(v=>v*.44),raw[1].map(v=>v*.70),raw[2]]:raw,t=reduced?0:now*.00038,cx=w*.51,cy=h*.49,s=Math.min(w*.32,h*.305),form=.35+.6*Math.sin(p*Math.PI*.95);
- const rot=makeRotation(.22+p*.73+pointer.y*.3+dragPitch,-.32+p*1.78+Math.sin(t*.65)*.23+pointer.x*.35+dragYaw,-.27+p*.79+Math.sin(t*.45)*.12);
- glow(ctx,cx,cy,s,pal);
- const signalWeight=ease((p-.18)/.10)*(1-ease((p-.43)/.105)),stackWeight=ease((p-.48)/.10)*(1-ease((p-.72)/.11)),innovateWeight=ease((p-.76)/.145);
- const heroWeight=clamp(1-Math.max(signalWeight,stackWeight)),crystalAlpha=.72;
- for(let j=0;j<3;j++)crystal(ctx,cx,cy,s,rot,pal,t+p*2,j,false,crystalAlpha);
- if(heroWeight>.005)smoothMesh(ctx,cx,cy,s*(1-.04*innovateWeight),rot,pal,form,t*.7+p*5,0,heroWeight,108,ribbonGeometry);
- signalRibbons(ctx,cx,cy,s*1.08,rot,pal,t*1.4+p*2,signalWeight);
- if(stackWeight>.002)stack(ctx,cx,cy,s*1.10,rot,pal,p,t,stackWeight);
- for(let j=0;j<3;j++)crystal(ctx,cx,cy,s,rot,pal,t+p*2,j,true,crystalAlpha);
- canvas.dataset.rendered=String(Math.round(p*1000));canvas.dataset.visual="atelier";canvas.dataset.finish=["Opal","Chrome","Obsidian"][finishIndex];
+ const p=progress,chapter=Math.min(3,Math.floor(p*4)),pal=mixPalette(p),t=reduced?0:now*.00038,cx=w*.51,cy=h*.49,s=Math.min(w*.236,h*.278);
+ // Readable title face at rest, real depth at all angles and unrestricted
+ // pointer-driven yaw. Chapter motion is restrained so text stays legible.
+ const rot=makeRotation(.20+.09*Math.sin(p*Math.PI*2)+pointer.y*.25+dragPitch,-.27+.37*Math.sin(p*Math.PI*2)+Math.sin(t*.60)*.05+pointer.x*.27+dragYaw,-.055+.055*Math.sin(p*TAU));
+ glow(ctx,cx,cy,s*1.15,pal);
+ drawTitle(ctx,cx,cy,s,rot,pal,chapter,t,p,0);
+ canvas.dataset.rendered=String(Math.round(p*1000));canvas.dataset.visual="title-system";canvas.dataset.finish=["Opal","Chrome","Obsidian"][finishIndex];canvas.dataset.identity="CINI FX";
 }
 function timecode(p){const total=Math.round(p*12*24),sec=Math.floor(total/24),frames=total%24;return "00:00:"+String(sec).padStart(2,"0")+":"+String(frames).padStart(2,"0");}
 function setProgress(v){progress=clamp(v);const i=Math.min(3,Math.floor(progress*4));if(i!==previousScene){previousScene=i;sticky.dataset.scene=String(i);document.body.dataset.reelScene=String(i);phrases.forEach((x,k)=>{x.classList.toggle("current",k===i);x.setAttribute("aria-hidden",String(k!==i));});steps.forEach((b,k)=>b.setAttribute("aria-pressed",String(k===i)));frameLabel.textContent="CHAPTER 0"+(i+1)+" / 04";artLabel.textContent=artNames[i];}
@@ -232,10 +359,10 @@ new ResizeObserver(()=>{renderReel(performance.now());}).observe(canvas);
 setProgress(0);syncFromScroll();renderReel(performance.now());wake();
 
 if(lab&&labScrub&&labPlay){
- const labDraw=()=>{const [w,h]=fit(lab),ctx=lab.getContext("2d",{alpha:true});if(!ctx)return;const p=labValue/120,pal=palettes[0],s=Math.min(w*.31,h*.32),cx=w*.5,cy=h*.5;
+ const labDraw=()=>{const [w,h]=fit(lab),ctx=lab.getContext("2d",{alpha:true});if(!ctx)return;const p=labValue/120,pal=palettes[0],s=Math.min(w*.23,h*.26),cx=w*.5,cy=h*.5;
  ctx.clearRect(0,0,w,h);glow(ctx,cx,cy,s,pal);guide(ctx,cx,cy,s,pal,p*TAU);
  const rot=makeRotation(.46+p*.42+labPitch,-.5+p*1.05+labYaw,-.14+p*.40);
- smoothMesh(ctx,cx,cy,s,rot,pal,.72*ease(p),p*3.5,1-ease(p),1,w<600?45:64);
+ drawTitle(ctx,cx,cy,s,rot,pal,0,p*3.5,p,1-ease(p),true);
  lab.dataset.frame=String(labValue);labTime.textContent="FRAME "+String(Math.round(labValue)).padStart(3,"0")+" / 120";
  labScrub.setAttribute("aria-valuetext",Math.round(p*100)+" percent rendered");document.querySelectorAll("[data-lab-frame]").forEach((button,index)=>button.setAttribute("aria-pressed",String(index===(labValue<27?0:labValue<87?1:2))));};
  function setLab(v){labValue=clamp(Number(v),0,120);labScrub.value=labValue;labDraw();}

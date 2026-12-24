@@ -14,3 +14,5 @@ The daily AI-news refresh is disabled. The Pages workflow deploys on source comm
 ## CINI DASH / Rewards Edition
 
 The browser runner lives in arcade.html, dash.js and dash-progress.js. Milestone gifts are earned at 1,000-point intervals; the first seven unlock runners, and later milestones grant board charges. Game state is saved in localStorage on the current device. Multiplayer is local split-screen, not networked. Neon Atlas remains available at neon-atlas.html. The shared DASH glass theme is in dash-theme.css, and the home motion scene is in reel.js.
+
+The game now has three selectable environments, original generated runner and car sprite assets, three-hit game-over logic, touch controls and existing licensed sound effects. Sound clips are embedded solely within the game code and are subject to SOUNDZA-LICENSE.txt; they are not distributed as an independent audio asset library.

@@ -1,0 +1,12 @@
+CINI DASH uses existing sample sound effects from Soundza (https://soundza.com), downloaded as free sample sounds and edited/encoded for responsive playback.
+These sound effects are governed by the Soundza Standard License (https://soundza.com/license), not by any license applying to the CINI FX website/game code. They may be used only with this game or app (including its builds, forks and modifications). Do not redistribute them as standalone audio or reuse them independently in other projects.
+Source references:
+https://soundza.com/sound/bright-coin-pickup
+https://soundza.com/sound/cartoon-jump-boing
+https://soundza.com/sound/ui-click
+https://soundza.com/sound/swipe-ui-transition
+https://soundza.com/sound/punch-impact
+https://soundza.com/sound/power-up-apply-chime
+https://soundza.com/sound/achievement-sparkle
+https://soundza.com/sound/error-beep
+No music is included in the game sound update.
