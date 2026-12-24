@@ -24,7 +24,7 @@ const prompts={
 if($('prompt-kind')){for(const title of Object.keys(prompts)){const o=make('option',title);o.value=title;$('prompt-kind').append(o)}$('prompt-text').value=Object.values(prompts)[0];$('prompt-kind').onchange=()=>{$('prompt-text').value=prompts[$('prompt-kind').value];$('prompt-feedback').textContent=''};$('copy-prompt').onclick=async()=>{try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText($('prompt-text').value);$('prompt-feedback').textContent='Prompt copied. Open your preferred AI tool and paste it.'}else{$('prompt-text').select();$('prompt-feedback').textContent='Select and copy this prompt.'}}catch{$('prompt-text').select();$('prompt-feedback').textContent='Select and copy this prompt.'}}}
 const safeLink=u=>{try{return new URL(u).protocol==='https:'}catch{return false}};
 function newsDate(v){const d=new Date(v);return Number.isNaN(d.getTime())?'Date unavailable':d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Kolkata'})}
-fetch('ai-news.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('News unavailable');return r.json()}).then(data=>{
+if($('news-list')&&$('news-status'))fetch('ai-news.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('News unavailable');return r.json()}).then(data=>{
  const list=$('news-list');list.replaceChildren();$('news-status').textContent=data.checked_at?'Checked '+newsDate(data.checked_at):'Source check pending';
  const stories=Array.isArray(data.items)?data.items.filter(x=>safeLink(x.url)&&x.title&&x.published).slice(0,3):[];
  if(!stories.length){list.append(make('p','Official feeds did not return recent stories. Please check the source websites.','muted'));return}
