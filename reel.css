@@ -46,3 +46,10 @@
 }
 @media(max-width:350px){.reel-top{font-size:7.5px}.film-step{font-size:8px}.film-step span{display:none}.reel-phrase h2{font-size:51px}.reel-transport button{padding-inline:5px}.reel-watch{font-size:9px}.reel-cta{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.reel-shell{height:auto;min-height:0}.reel-sticky{position:relative;top:0;height:auto;min-height:520px}.reel-phrase{transition:none!important}.rec-dot{animation:none}.reel-center{min-height:360px}.reel-art{pointer-events:none}}
+/* Film title-sequence wipes synchronized with each selected chapter. */
+@keyframes chapter-wipe{0%{clip-path:inset(0 0 100% 0);transform:translateY(14px);filter:blur(4px)}100%{clip-path:inset(0);transform:none;filter:none}}
+@keyframes cue-in{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:none}}
+.reel-phrase.current h2{animation:chapter-wipe .68s cubic-bezier(.2,.72,.18,1) both}
+.reel-phrase.current>p:not(.reel-scene-no){animation:cue-in .55s cubic-bezier(.2,.72,.18,1) .09s both}
+.reel-phrase.current .chapter-tag{animation:cue-in .55s cubic-bezier(.2,.72,.18,1) .17s both}
+@media(prefers-reduced-motion:reduce){.reel-phrase.current h2,.reel-phrase.current>p,.reel-phrase.current .chapter-tag{animation:none!important}}

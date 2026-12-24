@@ -56,6 +56,43 @@ function mesh(ctx,cx,cy,s,rotation,palette,form,t,wire=0,alpha=1,detail=60){
  }
  ctx.restore();
 }
+
+// Smooth software rasterizer: interpolated vertex lighting and depth buffer, not flat polygons.
+// The same renderer works on browsers without WebGL and runs at a capped resolution.
+const buffers=new WeakMap();
+function smoothMesh(ctx,cx,cy,scale,rotation,palette,form,t,wire=0,alpha=1,detail=72){
+ if(alpha<.005)return;
+ if(wire>.985){mesh(ctx,cx,cy,scale,rotation,palette,form,t,1,alpha,detail);return;}
+ const cw=ctx.canvas.width,ch=ctx.canvas.height,rs=Math.min(1,740/Math.max(cw,ch));
+ const W=Math.max(1,Math.round(cw*rs)),H=Math.max(1,Math.round(ch*rs));
+ let b=buffers.get(ctx.canvas);
+ if(!b||b.W!==W||b.H!==H){const off=document.createElement("canvas");off.width=W;off.height=H;const c=off.getContext("2d");b={W,H,off,c,img:c.createImageData(W,H),z:new Float32Array(W*H)};buffers.set(ctx.canvas,b);}
+ const px=b.img.data,zbuf=b.z;px.fill(0);zbuf.fill(-999);
+ const U=Math.max(72,detail+8),V=34,vertices=[],base=palette[0],light=palette[1],accent=palette[2];
+ function vert(i,j){const u=i/U*TAU,v=j/V*TAU,[pos,normal]=torusGeometry(u,v,t,form),r=rotation(...pos),n=rotation(...normal),p=projected(r,cx*rs,cy*rs,scale*rs);
+ const d=Math.max(0,dot(n,-.47,.53,.70)),spec=Math.pow(Math.max(0,dot(n,-.27,.29,.92)),24),rim=Math.pow(1-clamp(n[2]),2.8),fill=Math.max(0,dot(n,.82,-.35,.44));
+ const metal=.5+.5*Math.sin(v*3+u*4+t*.4);let color=base.map((c,k)=>clamp(c*(.20+.53*d+.09*metal)+light[k]*(.31*d+spec*.72)+accent[k]*(rim*.35+fill*.13),0,255));
+ return [p[0],p[1],p[2],...color,n[2]];}
+ for(let i=0;i<U;i++){const row=[];for(let j=0;j<V;j++)row.push(vert(i,j));vertices.push(row);}
+ function tri(a,c,d){
+  if(a[6]<-.10&&c[6]<-.10&&d[6]<-.10)return;
+  let minX=Math.max(0,Math.floor(Math.min(a[0],c[0],d[0]))),maxX=Math.min(W-1,Math.ceil(Math.max(a[0],c[0],d[0]))),minY=Math.max(0,Math.floor(Math.min(a[1],c[1],d[1]))),maxY=Math.min(H-1,Math.ceil(Math.max(a[1],c[1],d[1])));
+  if(minX>maxX||minY>maxY)return;
+  const den=(c[1]-d[1])*(a[0]-d[0])+(d[0]-c[0])*(a[1]-d[1]);if(Math.abs(den)<.00001)return;
+  const da=(c[1]-d[1])/den,db=(d[1]-a[1])/den;
+  for(let y=minY;y<=maxY;y++){
+   let l=((c[1]-d[1])*(minX+.5-d[0])+(d[0]-c[0])*(y+.5-d[1]))/den;
+   let m=((d[1]-a[1])*(minX+.5-d[0])+(a[0]-d[0])*(y+.5-d[1]))/den,at=y*W+minX;
+   for(let x=minX;x<=maxX;x++,at++,l+=da,m+=db){const q=1-l-m;if(l<-.0001||m<-.0001||q<-.0001)continue;
+    const zz=a[2]*l+c[2]*m+d[2]*q;if(zz<=zbuf[at])continue;zbuf[at]=zz;const k=at*4;
+    px[k]=a[3]*l+c[3]*m+d[3]*q;px[k+1]=a[4]*l+c[4]*m+d[4]*q;px[k+2]=a[5]*l+c[5]*m+d[5]*q;px[k+3]=255;
+   }
+  }
+ }
+ for(let i=0;i<U;i++)for(let j=0;j<V;j++){const ii=(i+1)%U,jj=(j+1)%V,a=vertices[i][j],c=vertices[ii][j],d=vertices[ii][jj],e=vertices[i][jj];tri(a,c,d);tri(a,d,e);}
+ b.c.putImageData(b.img,0,0);ctx.save();ctx.globalAlpha=alpha*(1-wire);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";ctx.drawImage(b.off,0,0,cw,ch);ctx.restore();
+ if(wire>.025)mesh(ctx,cx,cy,scale,rotation,palette,form,t,1,alpha*wire,detail);
+}
 function filmOrbit(ctx,cx,cy,s,rot,pal,t,front){
  const num=42,rad=1.56,wide=.13,tilt=.55;const polys=[];
  function point(u,v){return projected(rot(Math.cos(u)*(rad+v),Math.sin(u)*(rad+v)*Math.cos(tilt),Math.sin(u)*(rad+v)*Math.sin(tilt)),cx,cy,s);}
@@ -77,7 +114,7 @@ function renderReel(now){
  glow(ctx,cx,cy,s,pal);guide(ctx,cx,cy,s,pal,p*TAU+t*.2);
  const stackWeight=ease((p-.48)/.10)*(1-ease((p-.72)/.11));
  filmOrbit(ctx,cx,cy,s,rot,pal,t+p*2,false);
- if(stackWeight<.995)mesh(ctx,cx,cy,s,rot,pal,form,t*.8+p*4,0,1-stackWeight, w<600?48:64);
+ if(stackWeight<.995)smoothMesh(ctx,cx,cy,s,rot,pal,form,t*.8+p*4,0,1-stackWeight, w<600?48:64);
  if(stackWeight>.002)stack(ctx,cx,cy,s*.95,rot,pal,p,t,stackWeight);
  filmOrbit(ctx,cx,cy,s,rot,pal,t+p*2,true);
  // A fine optical crosshair and small stage marks anchor the motion in a camera frame.
@@ -95,7 +132,7 @@ function jump(v,doScroll=true){setProgress(v);if(!reduced&&doScroll){const m=met
 function setPlaying(x){playing=x;play.setAttribute("aria-pressed",String(x));play.textContent=x?"Ⅱ Pause reel":"▶ Play reel";if(x){if(progress>.995)jump(0);playStarted=performance.now()-progress*12000;wake();}}
 function tick(now){raf=0;if(!visible&&!playing)return;if(playing){const p=clamp((now-playStarted)/12000);if(p>=1){jump(1);setPlaying(false);}else{setProgress(p);if(!reduced){const m=metrics();previewManual=true;window.scrollTo({top:m.start+p*m.travel,behavior:"instant"});requestAnimationFrame(()=>previewManual=false);}}}
  if(!reduced){pointer.x=lerp(pointer.x,pointerAim.x,.08);pointer.y=lerp(pointer.y,pointerAim.y,.08);}
- if(now-lastRender>33||playing){renderReel(now);lastRender=now;}
+ if(now-lastRender>37){renderReel(now);lastRender=now;}
  if((visible&&!reduced)||playing)raf=requestAnimationFrame(tick);
 }
 function wake(){if(!raf&&(visible||playing))raf=requestAnimationFrame(tick);}
@@ -116,7 +153,7 @@ if(lab&&labScrub&&labPlay){
  const labDraw=()=>{const [w,h]=fit(lab),ctx=lab.getContext("2d",{alpha:true});if(!ctx)return;const p=labValue/120,pal=palettes[0],s=Math.min(w*.31,h*.32),cx=w*.5,cy=h*.5;
  ctx.clearRect(0,0,w,h);glow(ctx,cx,cy,s,pal);guide(ctx,cx,cy,s,pal,p*TAU);
  const rot=makeRotation(.46+p*.77,-.5+p*1.85,-.14+p*.46);
- mesh(ctx,cx,cy,s,rot,pal,.72*ease(p),p*3.5,1-ease(p),1,w<600?45:64);
+ smoothMesh(ctx,cx,cy,s,rot,pal,.72*ease(p),p*3.5,1-ease(p),1,w<600?45:64);
  lab.dataset.frame=String(labValue);labTime.textContent="FRAME "+String(Math.round(labValue)).padStart(3,"0")+" / 120";
  labScrub.setAttribute("aria-valuetext",Math.round(p*100)+" percent rendered");};
  function setLab(v){labValue=clamp(Number(v),0,120);labScrub.value=labValue;labDraw();}
