@@ -1,0 +1,20 @@
+/* Final CINI DASH key art: one coherent cinematic composition, no stacked-down tiny sprites. */
+body.reel-home .dash-final-art{position:relative;isolation:isolate;display:block;overflow:hidden;background:#090e17;min-height:340px;border:1px solid #30435b;border-radius:20px;box-shadow:0 28px 70px #0007;aspect-ratio:16/10}
+body.reel-home .dash-final-art .dash-key-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block;transform:scale(1.015);transition:transform .9s cubic-bezier(.2,.78,.2,1);z-index:0}
+body.reel-home .dash-final-art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#050a16a0 0%,#050b1570 24%,transparent 60%),linear-gradient(0deg,#05091480 0%,transparent 42%);z-index:1;pointer-events:none}
+body.reel-home .dash-final-art .dash-poster-title{z-index:3;left:6%;top:8%;right:auto;max-width:65%;gap:8px}
+body.reel-home .dash-final-art .dash-poster-title small{font-size:clamp(8px,1vw,12px);letter-spacing:.15em;color:#c5dfff;text-shadow:0 2px 8px #050a13}
+body.reel-home .dash-final-art .dash-poster-title strong{font-family:"CINI Manrope","CINI DM Sans",sans-serif;font-weight:800;letter-spacing:-.07em;font-size:clamp(33px,4.9vw,70px);line-height:.89;white-space:nowrap;text-shadow:0 5px 15px #02050a90}
+body.reel-home .dash-final-art .dash-poster-title strong b{color:#9dd1ff;-webkit-text-stroke:0;text-shadow:0 5px 16px #04080e9c}
+body.reel-home .dash-final-art .dash-poster-title span{color:#d4e7fd;font-size:clamp(8px,.85vw,10px);letter-spacing:.18em}
+body.reel-home .dash-final-art .dash-poster-badge{right:5%;bottom:5%;padding:8px 11px;border-radius:30px;border-color:#afc9ed55;background:#0a1527c0;font:700 9px/1.2 "CINI DM Sans",sans-serif;color:#d1e5ff;letter-spacing:.12em;backdrop-filter:blur(8px);box-shadow:0 9px 30px #0004}
+body.reel-home .dash-key-art-glint{position:absolute;inset:-50%;z-index:2;pointer-events:none;background:linear-gradient(105deg,transparent 42%,#c7e3ff0d 47%,#ecf6ff22 50%,transparent 56%);transform:translateX(-90%) rotate(8deg);animation:dash-art-glint 7s cubic-bezier(.25,.75,.3,1) infinite}
+@media(hover:hover){body.reel-home .arcade-feature-inner:hover .dash-final-art .dash-key-art{transform:scale(1.055)}}
+@keyframes dash-art-glint{0%,45%{transform:translateX(-95%) rotate(8deg)}80%,100%{transform:translateX(95%) rotate(8deg)}}
+@media(max-width:760px){body.reel-home .dash-final-art{min-height:220px;border-radius:14px;aspect-ratio:16/10}body.reel-home .dash-final-art .dash-poster-title{top:7%;gap:6px}body.reel-home .dash-final-art .dash-poster-title strong{font-size:clamp(30px,8vw,55px)}body.reel-home .dash-final-art .dash-poster-title small{font-size:8px}body.reel-home .dash-final-art .dash-poster-title span{font-size:7px}body.reel-home .dash-final-art .dash-poster-badge{font-size:7px;padding:5px 8px}}
+@media(prefers-reduced-motion:reduce){body.reel-home .dash-final-art .dash-key-art{transition:none;transform:none}body.reel-home .dash-key-art-glint{animation:none;display:none}}
+/* Keep the runner AND the car inside the poster, even in a taller desktop grid. */
+body.reel-home .arcade-feature-inner .dash-final-art{width:100%;height:auto!important;aspect-ratio:1586/992;align-self:center;min-height:0!important}
+body.reel-home .arcade-feature-inner .dash-final-art .dash-key-art{object-fit:contain;transform:none}
+@media(hover:hover){body.reel-home .arcade-feature-inner:hover .dash-final-art .dash-key-art{transform:scale(1.025)}}
+@media(prefers-reduced-motion:reduce){body.reel-home .arcade-feature-inner:hover .dash-final-art .dash-key-art{transform:none}}

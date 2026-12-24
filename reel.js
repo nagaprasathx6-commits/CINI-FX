@@ -182,12 +182,22 @@ function crystal(ctx,cx,cy,s,rot,pal,t,which,front,opacity=1){
 // Each face is projected and depth-sorted in camera space. The custom glyphs
 // spell CINI / FX at every stage; the chapter changes lighting and assembly.
 // No camera or random geometry, and no static picture of a logo.
+// Precision-milled CINI FX glyphs. Closed compound solids with rounded bevels
+// and real sprocket holes. All faces have consistent outward winding.
+function roundCorners(points,rad=.045,segments=2){
+ const out=[];for(let i=0;i<points.length;i++){
+  const a=points[(i-1+points.length)%points.length],b=points[i],c=points[(i+1)%points.length],l1=Math.hypot(a[0]-b[0],a[1]-b[1]),l2=Math.hypot(c[0]-b[0],c[1]-b[1]);
+  const r=Math.min(rad,l1*.23,l2*.23),p=[b[0]+(a[0]-b[0])*r/l1,b[1]+(a[1]-b[1])*r/l1],q=[b[0]+(c[0]-b[0])*r/l2,b[1]+(c[1]-b[1])*r/l2];
+  for(let k=0;k<=segments;k++){const t=k/segments,u=1-t;out.push([u*u*p[0]+2*u*t*b[0]+t*t*q[0],u*u*p[1]+2*u*t*b[1]+t*t*q[1]]);}
+ }return out;
+}
+function letterC(){const p=[],start=Math.PI*.19,end=TAU-start,N=28;for(let i=0;i<=N;i++){const a=lerp(start,end,i/N);p.push([.5+.5*Math.cos(a),.5+.5*Math.sin(a)]);}
+ for(let i=N;i>=0;i--){const a=lerp(start,end,i/N);p.push([.5+.28*Math.cos(a),.5+.29*Math.sin(a)]);}return p;}
 const logoGlyphs={
- C:[[1,.82],[.76,1],[.25,1],[0,.74],[0,.26],[.25,0],[.76,0],[1,.18],[.77,.39],[.62,.28],[.35,.28],[.27,.38],[.27,.62],[.35,.72],[.62,.72],[.77,.61]],
- I:[[0,0],[1,0],[1,1],[0,1]],
- N:[[0,0],[.27,0],[.27,.57],[.74,0],[1,0],[1,1],[.73,1],[.73,.44],[.26,1],[0,1]],
- F:[[0,0],[.28,0],[.28,.39],[.88,.39],[.88,.65],[.28,.65],[.28,.75],[1,.75],[1,1],[0,1]],
- X:[[0,0],[.32,0],[.5,.29],[.68,0],[1,0],[.66,.51],[1,1],[.68,1],[.5,.71],[.32,1],[0,1],[.34,.51]]
+ C:letterC(),I:roundCorners([[0,0],[1,0],[1,1],[0,1]],.055),
+ N:roundCorners([[0,0],[.27,0],[.27,.57],[.74,0],[1,0],[1,1],[.73,1],[.73,.44],[.26,1],[0,1]],.028),
+ F:roundCorners([[0,0],[.28,0],[.28,.39],[.88,.39],[.88,.65],[.28,.65],[.28,.75],[1,.75],[1,1],[0,1]],.028),
+ X:roundCorners([[0,0],[.32,0],[.5,.29],[.68,0],[1,0],[.66,.51],[1,1],[.68,1],[.5,.71],[.32,1],[0,1],[.34,.51]],.024)
 };
 const titleParts=[
  {g:"C",x:-1.65,y:.08,w:.75,h:.89},{g:"I",x:-.79,y:.08,w:.18,h:.89},
@@ -196,130 +206,91 @@ const titleParts=[
 ];
 const faceNormal=(a,b,c)=>unit3(cross3(b.map((v,i)=>v-a[i]),c.map((v,i)=>v-a[i])));
 function area2(points){return points.reduce((a,p,i)=>{const q=points[(i+1)%points.length];return a+p[0]*q[1]-p[1]*q[0]},0);}
-function titleSolid(faces,outline,zf,zb,material,tag,wire=0,bevel=.035){
- // Maintain outward winding; the front outline has an inset bevel lip.
- let p=area2(outline)<0?[...outline].reverse():outline;
- const n=p.length,c=[p.reduce((a,q)=>a+q[0],0)/n,p.reduce((a,q)=>a+q[1],0)/n];
- // Use a scaled face profile; a small bevel keeps concave letters readable
- // and creates an actual highlight-catching sloped surface.
- const pInset=p.map(q=>[lerp(q[0],c[0],bevel),lerp(q[1],c[1],bevel)]);
- const front=pInset.map(q=>[...q,zf]),back=p.map(q=>[...q,zb]),edge=p.map(q=>[...q,zf-.06]);
- faces.push({verts:front,normal:[0,0,1],material,kind:"face",wire,tag});
- faces.push({verts:[...back].reverse(),normal:[0,0,-1],material,kind:"back",wire,tag});
- for(let i=0;i<n;i++){
-  const j=(i+1)%n;
-  const bevelFace=[front[i],edge[i],edge[j],front[j]],side=[edge[i],back[i],back[j],edge[j]];
-  faces.push({verts:bevelFace,normal:faceNormal(...bevelFace),material,kind:"bevel",wire,tag});
-  faces.push({verts:side,normal:faceNormal(...side),material,kind:"side",wire,tag});
+function orientRing(p,hole=false){return (area2(p)<0)!==hole?[...p].reverse():p;}
+function offsetRing(p,d){
+ return p.map((v,i)=>{const a=p[(i-1+p.length)%p.length],b=p[(i+1)%p.length],u=[v[0]-a[0],v[1]-a[1]],w=[b[0]-v[0],b[1]-v[1]],l=Math.hypot(...u)||1,m=Math.hypot(...w)||1,n1=[-u[1]/l,u[0]/l],n2=[-w[1]/m,w[0]/m],norm=[n1[0]+n2[0],n1[1]+n2[1]],den=Math.max(.24,norm[0]*n2[0]+norm[1]*n2[1]);return [v[0]+d*norm[0]/den,v[1]+d*norm[1]/den];});
+}
+function titleSolid(faces,outline,zf,zb,material,tag,wire=0,bevel=.028,holes=[]){
+ const rings=[orientRing(outline),...holes.map(h=>orientRing(h,true))],b=Math.min(Math.abs(bevel),(zf-zb)*.25),steps=tag==="letter"?3:1;
+ const profile=[];
+ // Circular cross-section, sampled equally in angle; front bevel to cylindrical side
+ // to rear bevel. Rounded back lip has the same quality as the front.
+ for(let k=0;k<=steps;k++){const a=(k/steps)*Math.PI/2;profile.push([b*(1-Math.sin(a)),zf-b*(1-Math.cos(a))]);}
+ profile.push([0,zb+b]);
+ for(let k=steps-1;k>=0;k--){const a=(k/steps)*Math.PI/2;profile.push([b*(1-Math.sin(a)),zb+b*(1-Math.cos(a))]);}
+ const grid=profile.map(([d,z])=>rings.map(r=>offsetRing(r,d).map(q=>[q[0],q[1],z])));
+ const front=grid[0],rear=grid.at(-1).map(r=>[...r].reverse());
+ faces.push({verts:front[0],rings:front,normal:[0,0,1],material,kind:"face",wire,tag});
+ faces.push({verts:rear[0],rings:rear,normal:[0,0,-1],material,kind:"back",wire,tag});
+ for(let k=0;k<grid.length-1;k++)for(let r=0;r<rings.length;r++)for(let i=0;i<rings[r].length;i++){
+  const j=(i+1)%rings[r].length,a=grid[k][r],b=grid[k+1][r],verts=[a[i],b[i],b[j],a[j]],normal=faceNormal(...verts);
+  if(normal.every(Number.isFinite))faces.push({verts,normal,material,kind:k===steps?"side":"bevel",wire,tag});
  }
 }
 function titleBox(faces,x,y,w,h,z,depth,mat,tag,wire=0){
  const p=[[x,y],[x+w,y],[x+w,y+h],[x,y+h]];
- titleSolid(faces,p,z+depth,z,mat,tag,wire,.025);
+ titleSolid(faces,tag==="letter"?roundCorners(p,Math.min(w,h)*.10,2):p,z+depth,z,mat,tag,wire,Math.min(w,h,depth)*.11);
 }
 function stageIdentity(faces,chapter,p,t,pal,wire){
- // A dimensional editing timeline: picture, effects and data tracks. Short
- // segments mark the four creative stages, never an aperture or orb.
- const rail=[pal[0].map(v=>v*.29),pal[1].map(v=>v*.62),pal[2].map(v=>v*.82)];
- titleBox(faces,-1.84,-1.48,3.60,.075,-.70,.11,rail,"rail",wire);
- titleBox(faces,-1.84,1.33,3.60,.045,-.70,.08,rail,"top",wire);
- for(let k=0;k<5;k++){
-  const start=-1.83+k*.72,active=k<=chapter;
-  titleBox(faces,start,-1.70,.61,.105,-.59,.1,active?pal:rail,"timeline",wire);
- }
- // The filmstrip geometry is a pair of top/bottom edit tracks with tick
- // marks. Depth in the backing keeps the foreground letters uncluttered.
- for(let k=0;k<13;k++){
-  const x=-1.80+k*.279;
-  const hh=k%3===0?.10:.045;
-  titleBox(faces,x,1.44,.018,hh,-.77,.16,rail,"tick",wire);
- }
- if(chapter===1){
-  // Code brackets on the negative space of the studio title.
-  for(let side of [-1,1]){
-   const x=side<0?-1.91:1.70,y=.36;
-   titleBox(faces,x,y,.055,.52,-.35,.08,pal,"signal",wire);
-   titleBox(faces,side<0?x:x-.15,y+.47,.20,.05,-.35,.08,pal,"signal",wire);
-   titleBox(faces,side<0?x:x-.15,y,.20,.05,-.35,.08,pal,"signal",wire);
-  }
- }
- if(chapter===2||chapter===3){
-  // Layered picture planes behind the typography as an actual compositing
-  // stack. Each thin panel is offset in z, never occluding the letter faces.
-  for(let k=0;k<2+Number(chapter===3);k++){
-   const dx=(k+1)*.095,dy=(k+1)*.075,z=-.80-k*.18,alphaMat=[pal[0].map(v=>v*.24),pal[1].map(v=>v*.47),pal[2].map(v=>v*.67)];
-   titleBox(faces,-1.77+dx,1.20+dy,3.34,.027,z,.07,alphaMat,"layer",wire);
-   titleBox(faces,-1.77+dx,-1.34+dy,3.34,.027,z,.07,alphaMat,"layer",wire);
-   titleBox(faces,-1.77+dx,-1.34+dy,.025,2.57,z,.07,alphaMat,"layer",wire);
-   titleBox(faces,1.55+dx,-1.34+dy,.025,2.57,z,.07,alphaMat,"layer",wire);
-  }
- }
+ // Only one restrained editorial track system. Nothing appears/disappears at
+ // chapter boundaries; a sliding illumination cue interpolates continuously.
+ const dark=[pal[0].map(v=>v*.42),pal[1].map(v=>v*.38),pal[2].map(v=>v*.55)];
+ titleBox(faces,-1.80,-1.48,3.50,.038,-.67,.08,dark,"rail",wire);
+ for(let k=0;k<4;k++){const active=Math.exp(-Math.pow((p*3-k)*1.65,2)),m=dark.map((c,j)=>c.map((v,i)=>lerp(v,pal[j][i],active*.55)));titleBox(faces,-1.75+k*.89,-1.65,.80,.055,-.67,.07,m,"timeline",wire);}
 }
 function titleMaterial(raw,finish,accent=false){
- const key=accent?raw[2]:raw[0],lit=raw[1],accentCol=raw[2];
- if(finish===1)return [accent?[8,97,196]:[126,132,145],[246,251,255],accentCol];
- if(finish===2)return [accent?[0,71,159]:[37,42,52],[189,201,215],accentCol];
- return [key.map((c,i)=>lerp(c,lit[i],accent?.045:.66)),lit,accentCol];
+ const lit=raw[1],blue=raw[2];
+ if(finish===1)return [accent?[8,97,196]:[160,166,177],[246,251,255],blue];
+ if(finish===2)return [accent?[0,71,159]:[54,60,70],[189,201,215],blue];
+ return [accent?blue.map((v,i)=>lerp(v,lit[i],.035)):raw[0].map((v,i)=>lerp(v,lit[i],.83)),lit,blue];
+}
+// One continuous open-loop filmstrip profile, rather than overlapping cuboids.
+// Hole loops use opposite winding; both caps retain openings at every angle.
+const stripOuter=roundCorners([[.52,-.62],[.80,-.22],[.77,-.72],[.87,-.87],[1.30,-.87],[1.37,-.79],[1.37,.16],[1.70,.16],[1.70,-.80],[1.49,-1.12],[.89,-1.12],[.56,-.79]],.035,3);
+const stripHoles=Array.from({length:4},(_,j)=>{const x=1.445,y=-.70+j*.20,w=.18,h=.105;return roundCorners([[x,y],[x+w,y],[x+w,y+h],[x,y+h]],.012,2);});
+const stripUpper=roundCorners([[.54,.28],[.75,.49],[1.23,.49],[1.23,.29],[.91,.29],[.54,-.04]],.027,2);
+let logoMeshCache=null;
+function buildTitleFaces(p,t,pal,wire=0,labMode=false){
+ const faces=[],material=finishIndex;stageIdentity(faces,0,p,t,pal,wire);
+ if(logoMeshCache){const neutral=titleMaterial(pal,material,false),blue=titleMaterial(pal,material,true);return faces.concat(logoMeshCache.map(f=>({...f,material:f.blue?blue:neutral,wire})));}
+ const first=faces.length;
+ // No character moves independently: a coherent brand lockup remains rigid.
+ for(const g of titleParts){const outline=logoGlyphs[g.g].map(([x,y])=>[g.x+x*g.w,g.y+y*g.h]),mat=titleMaterial(pal,material,false);titleSolid(faces,outline,.34,-.22,mat,"letter",wire,g.g==="I"?.018:.026);}
+ const blueStart=faces.length,fx=titleMaterial(pal,material,true);titleSolid(faces,stripOuter,.34,-.22,fx,"letter",wire,.012,stripHoles);titleSolid(faces,stripUpper,.34,-.22,fx,"letter",wire,.020);
+ for(const [x,y,w] of [[.87,.62,.25],[1.21,.85,.20],[1.42,.60,.12]])titleBox(faces,x,y,w,w,-.16,.44,fx,"letter",wire);
+ logoMeshCache=faces.slice(first).map((f,i)=>({...f,blue:i>=blueStart-first}));return faces;
+}
+function paintTitleFace(ctx,rings,fill,stroke,width){
+ ctx.beginPath();for(const pts of rings){if(!pts.length)continue;ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.closePath();}
+ if(fill){ctx.fillStyle=fill;ctx.fill("evenodd");}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke();}
 }
 function drawTitle(ctx,cx,cy,s,rot,pal,chapter,t,p,wire=0,labMode=false){
- const faces=[],phase=p*4-chapter,soft=Math.sin(Math.PI*phase)**2,material=finishIndex;
- stageIdentity(faces,chapter,p,t,pal,wire);
- for(let i=0;i<titleParts.length;i++){
-  const g=titleParts[i],iter=(i-2.5),lift=labMode?0:soft*.12*Math.sin(t*.6+iter*.8),sep=labMode?0:soft*.045*iter;
-  const z=.18+.06*Math.cos(i*.9+t*.55)+lift;
-  const stretch=1+soft*(chapter===3?.08:.025),ox=g.x*stretch+sep,oy=g.y+(chapter===2?soft*.045*(i<4?1:-1):0);
-  const mat=titleMaterial(pal,material,false);
-  const outline=logoGlyphs[g.g].map(([x,y])=>[ox+x*g.w,oy+y*g.h]);
-  titleSolid(faces,outline,z+.16,z-.37,mat,"letter",wire,.047);
- }
- // The blue filmstrip is the signature of the actual CINI FX logo: open
- // sprocket frame, curved lower loop, edge notches and three floating pixels.
- const fx=titleMaterial(pal,finishIndex,true);
- const z=.38,back=-.17,profile=[[.52,-.62],[.80,-.22],[.77,-.72],[.87,-.87],[1.30,-.87],[1.45,-.76],[1.70,-.77],[1.50,-1.12],[.89,-1.12],[.56,-.79]];
- titleSolid(faces,profile,z,back,fx,"letter",wire,.035);
- titleBox(faces,1.37,-.82,.09,.99,back,.55,fx,"letter",wire);titleBox(faces,1.62,-.78,.09,.88,back,.55,fx,"letter",wire);titleBox(faces,1.37,.12,.29,.10,back,.55,fx,"letter",wire);
- for(let j=0;j<4;j++){
-  const y=-.73+j*.225;
-  // Tapered top bridges leave real negative space between visible sprockets.
-  titleBox(faces,1.39,y,.28,.065,back,.55,fx,"letter",wire);
- }
- titleSolid(faces,[[.53,.28],[.74,.49],[1.23,.49],[1.23,.30],[.91,.30],[.53,-.04]],z,back,fx,"letter",wire,.035);
- const tiles=[[.87,.62,.25],[1.21,.85,.20],[1.31,.57,.12]];
- for(let j=0;j<tiles.length;j++){const [x,y,w]=tiles[j],b=labMode?0:Math.sin(t*1.4+j)*.023;titleBox(faces,x,y+b,w,w,back+.06,.32,fx,"letter",wire)}
- const transformed=faces.map(f=>{
-  const points3=f.verts.map(v=>rot(...v)),points=points3.map(v=>projected(v,cx,cy,s)),n=unit3(rot(...f.normal)),z=points3.reduce((a,v)=>a+v[2],0)/points3.length;
-  return {...f,n,points,z};
- }).filter(f=>wire>.65||f.n[2]>-.11).sort((a,b)=>a.z-b.z);
- // Contact shadow is anchored to the rail; two separate light pools give
- // more credible falloff than a colour-filled stage.
- ctx.save();let shadow=ctx.createRadialGradient(cx,cy+s*1.46,s*.12,cx,cy+s*1.46,s*1.9);
- shadow.addColorStop(0,"rgba(1,5,14,.66)");shadow.addColorStop(.45,"rgba(1,5,14,.34)");shadow.addColorStop(1,"rgba(1,5,14,0)");
- ctx.translate(cx,cy+s*1.46);ctx.scale(1,.24);ctx.translate(-cx,-(cy+s*1.46));ctx.fillStyle=shadow;ctx.fillRect(cx-s*2.1,cy-s*.65,s*4.2,s*4.2);ctx.restore();
+ const faces=buildTitleFaces(p,t,pal,wire,labMode),material=finishIndex;
+ const transformed=faces.map((f,idx)=>{
+  const n=unit3(rot(...f.normal)),c=f.verts.reduce((a,v)=>[a[0]+v[0],a[1]+v[1],a[2]+v[2]],[0,0,0]).map(v=>v/f.verts.length),center=rot(...c),eye=unit3([-center[0],-center[1],4.5-center[2]]),facing=dot(n,...eye);if(wire<=.65&&facing<=.00001)return null;const points3=f.verts.map(v=>rot(...v));
+  const points=points3.map(v=>projected(v,cx,cy,s)),rings=f.rings?f.rings.map(r=>r.map(v=>projected(rot(...v),cx,cy,s))):[points];
+  return {...f,idx,n,eye,facing,center,points,rings,z:center[2]};
+ }).filter(Boolean).sort((a,b)=>a.z-b.z||a.idx-b.idx);
+ // Soft contact shadow on a stable horizon; no colour flashes on chapter changes.
+ ctx.save();const shadow=ctx.createRadialGradient(cx,cy+s*1.46,s*.12,cx,cy+s*1.46,s*1.9);shadow.addColorStop(0,"rgba(1,5,14,.48)");shadow.addColorStop(.52,"rgba(1,5,14,.22)");shadow.addColorStop(1,"rgba(1,5,14,0)");ctx.translate(cx,cy+s*1.46);ctx.scale(1,.22);ctx.translate(-cx,-(cy+s*1.46));ctx.fillStyle=shadow;ctx.fillRect(cx-s*2.1,cy-s*.65,s*4.2,s*4.2);ctx.restore();
  for(const f of transformed){
-  const pts=f.points,n=f.n,base=f.material[0],light=f.material[1],accent=f.material[2],isLetter=f.tag==="letter",front=f.kind==="face";
-  const direct=Math.max(0,dot(n,-.51,.66,.56)),fill=Math.max(0,dot(n,.83,.06,.55)),rim=Math.pow(1-Math.abs(n[2]),2.5),spec=Math.pow(Math.max(0,dot(n,-.24,.34,.91)),20);
-  const gloss=material===1?.56:material===2?.12:.30;
-  const shade=f.kind==="bevel"?.84:front?.70:.39;
-  const col=base.map((v,k)=>clamp(v*(shade+.26*direct)+light[k]*(.11*direct+gloss*spec)+accent[k]*(.17*rim+.07*fill),0,255));
-  const xs=pts.map(q=>q[0]),ys=pts.map(q=>q[1]),minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
+  const n=f.n,base=f.material[0],light=f.material[1],accent=f.material[2],isLetter=f.tag==="letter",cap=f.kind==="face"||f.kind==="back";
+  const direct=Math.max(0,dot(n,-.48,.67,.565)),fill=Math.max(0,dot(n,.82,-.18,.54)),back=Math.max(0,dot(n,.35,.2,-.91)),rim=Math.pow(1-Math.abs(dot(n,...f.eye)),2.7);
+  const half=unit3([-.48+f.eye[0],.67+f.eye[1],.565+f.eye[2]]),spec=Math.pow(Math.max(0,dot(n,...half)),material===1?25:18),gloss=material===1?.35:material===2?.12:.21;
+  const ambient=cap?.58:f.kind==="side"?.39:.50,shade=ambient+.30*direct+.13*fill+.18*back;
+  const col=base.map((v,k)=>clamp(v*shade+light[k]*(gloss*spec+.055*direct)+accent[k]*(.085*rim+.025*fill),0,255));
   if(wire<.99){
-   const gr=ctx.createLinearGradient(minX,minY,maxX+1,maxY+1);
-   const highlight=col.map((v,k)=>clamp(v*(front?1.08:1.12)+light[k]*(isLetter?.10:.025),0,255)),dark=col.map(v=>v*(front?.69:.54));
-   gr.addColorStop(0,rgb(highlight));
-   if(front&&isLetter){
-    gr.addColorStop(.17,rgb(col.map((v,k)=>lerp(v,light[k],material===2?.12:material===1?.45:.30))));
-    gr.addColorStop(.33,rgb(col));
-    gr.addColorStop(.47,rgb(col.map(v=>v*(material===1?.60:.78))));
-    gr.addColorStop(.61,rgb(col.map((v,k)=>lerp(v,light[k],material===1?.42:.17))));
-   }else gr.addColorStop(.5,rgb(col));
-   gr.addColorStop(1,rgb(dark));
+   let paint=rgb(col);
+   if(cap&&isLetter){
+    const xs=f.points.map(q=>q[0]),ys=f.points.map(q=>q[1]),minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys),gr=ctx.createLinearGradient(minX,minY,maxX+1,maxY+1);
+    gr.addColorStop(0,rgb(col.map((v,k)=>lerp(v,light[k],material===1?.35:.14))));gr.addColorStop(.54,rgb(col));gr.addColorStop(1,rgb(col.map(v=>v*.79)));paint=gr;
+   }
    ctx.globalAlpha=1-wire*.78;
-   poly(ctx,pts,gr,rgba(light,f.kind==="bevel"?.46:front?.21:.11),front?1:.65);
+   // Fill same-colour seams, but never outline every polygon with white.
+   // The continuous bevel strips catch light naturally.
+   paintTitleFace(ctx,f.rings,paint,cap?null:rgb(col),.44);
   }
-  if(wire>.008){
-   ctx.globalAlpha=(wire*.85+.08)*clamp(n[2]+1,.25,1);
-   poly(ctx,pts,null,rgba(accent,.9),.65+wire*.6);
-  }
+  if(wire>.008){ctx.globalAlpha=(wire*.78+.08)*clamp(f.facing+1,.25,1);paintTitleFace(ctx,f.rings,null,rgba(accent,.85),.55+wire*.55);}
  }
  ctx.globalAlpha=1;
 }
@@ -329,11 +300,11 @@ function renderReel(now){
  const p=progress,chapter=Math.min(3,Math.floor(p*4)),pal=mixPalette(p),t=reduced?0:now*.00038,cx=w*.51,cy=h*.49,s=Math.min(w*.215,h*.278);
  // Readable title face at rest, real depth at all angles and unrestricted
  // pointer-driven yaw. Chapter motion is restrained so text stays legible.
- const rot=makeRotation(.20+.09*Math.sin(p*Math.PI*2)+Math.sin(t*.83)*.035+pointer.y*.25+dragPitch,-.27+.37*Math.sin(p*Math.PI*2)+Math.sin(t*1.05)*.17+pointer.x*.27+dragYaw,-.055+.055*Math.sin(p*TAU));
+ const rot=makeRotation(.16+.045*Math.sin(p*TAU)+Math.sin(t*.65)*.022+pointer.y*.20+dragPitch,-.24+.22*Math.sin(p*TAU)+Math.sin(t*.72)*.075+pointer.x*.22+dragYaw,-.018+.018*Math.sin(p*TAU));
  // Keep the title defined by red lacquer and neutral reflections, not a glow.
 
  drawTitle(ctx,cx,cy,s,rot,pal,chapter,t,p,0);
- canvas.dataset.rendered=String(Math.round(p*1000));canvas.dataset.visual="title-system";canvas.dataset.finish=["Opal","Chrome","Obsidian"][finishIndex];canvas.dataset.identity="CINI FX";
+ canvas.dataset.rendered=String(Math.round(p*1000));canvas.dataset.visual="precision-bevel";canvas.dataset.finish=["Opal","Chrome","Obsidian"][finishIndex];canvas.dataset.identity="CINI FX";
 }
 function timecode(p){const total=Math.round(p*12*24),sec=Math.floor(total/24),frames=total%24;return "00:00:"+String(sec).padStart(2,"0")+":"+String(frames).padStart(2,"0");}
 function setProgress(v){progress=clamp(v);const i=Math.min(3,Math.floor(progress*4));if(i!==previousScene){previousScene=i;sticky.dataset.scene=String(i);document.body.dataset.reelScene=String(i);phrases.forEach((x,k)=>{x.classList.toggle("current",k===i);x.setAttribute("aria-hidden",String(k!==i));});steps.forEach((b,k)=>b.setAttribute("aria-pressed",String(k===i)));frameLabel.textContent="CHAPTER 0"+(i+1)+" / 04";artLabel.textContent=artNames[i];}
@@ -345,7 +316,7 @@ function jump(v,doScroll=true){setProgress(v);if(!reduced&&doScroll){const m=met
 function setPlaying(x){playing=x;play.setAttribute("aria-pressed",String(x));play.textContent=x?"Ⅱ Pause reel":"▶ Play reel";if(x){if(progress>.995)jump(0);playStarted=performance.now()-progress*12000;wake();}}
 function tick(now){raf=0;if(!visible&&!playing)return;if(playing){const p=clamp((now-playStarted)/12000);if(p>=1){jump(1);setPlaying(false);}else{setProgress(p);if(!reduced){const m=metrics();previewManual=true;window.scrollTo({top:m.start+p*m.travel,behavior:"instant"});requestAnimationFrame(()=>previewManual=false);}}}
  if(!reduced){pointer.x=lerp(pointer.x,pointerAim.x,.08);pointer.y=lerp(pointer.y,pointerAim.y,.08);}
- if(now-lastRender>37){const began=performance.now();renderReel(now);renderCost=renderCost*.9+(performance.now()-began)*.1;if(renderCost>38)qualityScale=Math.max(.65,qualityScale-.012);else if(renderCost<18)qualityScale=Math.min(1,qualityScale+.006);lastRender=now;}
+ if(now-lastRender>30){const began=performance.now();renderReel(now);renderCost=renderCost*.9+(performance.now()-began)*.1;if(renderCost>38)qualityScale=Math.max(.65,qualityScale-.012);else if(renderCost<18)qualityScale=Math.min(1,qualityScale+.006);lastRender=now;}
  if(!raf&&((visible&&!reduced)||playing))raf=requestAnimationFrame(tick);
 }
 function wake(){if(!raf&&(visible||playing))raf=requestAnimationFrame(tick);}
