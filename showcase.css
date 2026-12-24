@@ -1,0 +1,49 @@
+/* REDLINE / FOCUS: a product-style interactive motion showcase, with original 2D UI props and 3D perspective. */
+body.reel-home .reel-intro-copy strong{color:#dbdfe6}
+body.reel-home .world-panel{background:#1a1b1e!important;min-height:clamp(380px,43vw,620px)}
+body.reel-home .world-panel[data-world=tools]{background:linear-gradient(135deg,#1d191a,#363b45)!important}
+body.reel-home .world-panel[data-world=student]{background:linear-gradient(135deg,#1c1d1f,#3c414a)!important}
+body.reel-home .world-panel[data-world=creator]{background:linear-gradient(135deg,#1d1e20,#383b40)!important}
+body.reel-home .prop-stage{position:relative;overflow:hidden;isolation:isolate;perspective:950px;background:radial-gradient(ellipse at 50% 45%,#727e932b,transparent 63%);min-height:380px}
+body.reel-home .prop-backtype{position:absolute;inset:0;display:grid;place-items:center;z-index:-1;color:#d1d7e20e;font:900 clamp(125px,25vw,340px)/1 "CINI Space",sans-serif;letter-spacing:-.13em;overflow:hidden;user-select:none}
+.prop-scene{position:absolute;inset:0;display:none;place-items:center;transform-style:preserve-3d;--prop-color:#50a6f3}
+.world-panel[data-world=repos] .prop-scene[data-prop=repos],.world-panel[data-world=tools] .prop-scene[data-prop=tools],.world-panel[data-world=student] .prop-scene[data-prop=student],.world-panel[data-world=creator] .prop-scene[data-prop=creator]{display:grid}
+.prop-floor{position:absolute;width:68%;height:33%;bottom:10%;background:radial-gradient(ellipse,#55a8f344,transparent 70%);border-radius:50%;transform:rotateX(65deg)}
+.prop-window{position:relative;width:min(77%,480px);background:linear-gradient(145deg,#e6e9ed,#c6cbd3);color:#262023;border-radius:16px;padding:14px 19px 24px;box-shadow:0 45px 80px #090a0ca0,0 6px 0 #82858b,0 9px 0 #4a4d52;transform:rotateY(calc(-11deg + var(--mx))) rotateX(calc(5deg + var(--my))) translateY(-3%);transition:transform .4s cubic-bezier(.2,.85,.2,1)}
+.prop-window header{display:flex;align-items:center;gap:5px;border-bottom:1px solid #282a2d23;padding:0 0 11px}
+.prop-window header i{width:7px;height:7px;border-radius:50%;background:#2882d3}.prop-window header i:nth-child(2){background:#7e8490}.prop-window header i:nth-child(3){background:#5f646b}
+.prop-window header span{margin-left:auto;font:700 9px/1 "CINI DM Sans",sans-serif;letter-spacing:.13em;color:#565a60}
+.prop-label{font:750 clamp(19px,2.6vw,36px)/1.04 "CINI Space",sans-serif;letter-spacing:-.06em;margin:18px 0}
+.prop-result{display:flex;align-items:center;gap:12px;margin:6px 0;background:#f5f7f9b9;border-radius:8px;padding:8px 10px;box-shadow:0 2px 6px #3b414b13}
+.prop-result>b{font:700 16px "CINI Space",sans-serif;color:#707f99}.prop-result span{font-weight:700;font-size:13px}.prop-result small{display:block;font-weight:500;color:#63666b;font-size:10px;margin-top:2px}.prop-result em{font-style:normal;margin-left:auto;color:#67768f}
+.prop-ticket{position:absolute;z-index:4;right:5%;bottom:14%;width:27%;aspect-ratio:1.38;display:flex;flex-direction:column;justify-content:center;align-items:center;border:1px solid #b0d8fd6e;border-radius:11px;transform:rotateY(-10deg) rotateZ(7deg) translateZ(45px);background:linear-gradient(150deg,#2685da,#1b75c5);color:#f2f3f6;box-shadow:0 17px 35px #0d0e1199;overflow:hidden}
+.prop-ticket strong{font:800 clamp(30px,6vw,80px)/.9 "CINI Space",sans-serif;letter-spacing:-.08em}
+.prop-ticket span{font:700 clamp(6px,.85vw,11px) "CINI DM Sans",sans-serif;letter-spacing:.09em;text-align:center;margin-top:5px}
+.prop-scan{position:absolute;inset:0;background:linear-gradient(110deg,transparent 25%,#fff2 46%,transparent 63%);transform:translateX(-100%)}
+.prop-prompt{background:#f7f8fa;border-radius:11px;padding:13px 10px;color:#242628;font-size:clamp(12px,1.5vw,17px);font-weight:720;box-shadow:inset 0 0 0 1px #868d9835}
+.prop-cursor{display:inline-block;width:2px;height:1em;background:#2e8ce0;vertical-align:text-bottom;margin-left:4px}
+.prop-response{display:grid;gap:7px;padding:17px 0}.prop-response i{height:8px;border-radius:8px;background:#7a808a55;width:88%}.prop-response i:nth-child(2){width:68%}.prop-response i:nth-child(3){width:79%}.prop-response i:nth-child(4){width:44%}
+.prop-chip{display:inline-block;font:700 9px "CINI Space",sans-serif;border:1px solid #666b7454;color:#4e525b;padding:6px 8px;border-radius:99px}
+.prop-student-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+.prop-student-grid span{background:#f5f7f9b9;display:flex;flex-direction:column;padding:13px 10px;border-radius:8px;font:600 12px "CINI DM Sans",sans-serif;color:#494c52}
+.prop-student-grid b{font:800 clamp(20px,3vw,36px) "CINI Space",sans-serif;color:#627087}
+.prop-media{position:relative;height:clamp(95px,16vw,170px);overflow:hidden;border-radius:8px;background:#1f2022;color:white}
+.prop-media img{height:100%;width:46%;object-fit:cover;object-position:center 28%;float:left}
+.prop-media>div{position:absolute;inset:0;display:flex;justify-content:end;align-items:end;flex-direction:column;background:linear-gradient(90deg,transparent 28%,#191a1ddd 63%);padding:10px;gap:3px}
+.prop-media b{font:700 clamp(10px,1.4vw,20px) "CINI Space",sans-serif}.prop-media small{font-size:8px;color:#a4d0f8}
+.prop-tracks{position:relative;display:grid;gap:5px;margin-top:12px}.prop-tracks i{height:8px;border-radius:3px;background:#7f8a9d;width:88%}.prop-tracks i:nth-child(2){background:#83868c;width:70%;margin-left:10%}.prop-tracks i:nth-child(3){background:#2f8bdd;width:65%;margin-left:17%}.prop-tracks i:nth-child(4){background:#73777e;width:92%}.prop-tracks b{position:absolute;top:-4px;height:110%;width:2px;background:#3f4c62;left:31%}
+.prop-index{position:absolute;bottom:6%;left:8%;font:700 10px ui-monospace,monospace;color:#b4d6f6;letter-spacing:.17em}
+@media(prefers-reduced-motion:no-preference){.world-panel.world-reveal .prop-window{animation:prop-reveal .7s cubic-bezier(.18,.8,.2,1) both}.world-panel.world-reveal .prop-ticket{animation:ticket-reveal .9s .12s cubic-bezier(.18,.8,.2,1) both}.world-panel.world-active .prop-scan{animation:prop-shine 4.4s 1s ease-in-out infinite}.world-panel.world-active .prop-cursor{animation:prop-blink 1s steps(2) infinite}.world-panel.world-active .prop-tracks b{animation:prop-playhead 4s ease-in-out infinite alternate}}
+@keyframes prop-reveal{from{opacity:0;transform:translateY(25px) rotateY(-40deg) scale(.86)}to{opacity:1;transform:rotateY(calc(-11deg + var(--mx))) rotateX(calc(5deg + var(--my))) translateY(-3%)}}
+@keyframes ticket-reveal{from{opacity:0;transform:translate(35px,25px) rotateZ(23deg) scale(.75)}to{opacity:1;transform:rotateY(-10deg) rotateZ(7deg) translateZ(45px)}}
+@keyframes prop-shine{0%,45%{transform:translateX(-100%)}70%,100%{transform:translateX(110%)}}
+@keyframes prop-blink{50%{opacity:0}}
+@keyframes prop-playhead{to{left:87%}}
+@media(max-width:760px){body.reel-home .world-panel{grid-template-rows:minmax(290px,70vw) auto}body.reel-home .prop-stage{min-height:290px}.prop-window{width:75%;padding:10px 12px 16px;border-radius:12px}.prop-label{margin:12px 0;font-size:22px}.prop-window header{padding-bottom:8px}.prop-result{padding:6px 8px;gap:7px}.prop-result span{font-size:11px}.prop-result small{font-size:9px}.prop-ticket{right:4%;bottom:10%;width:29%}.prop-ticket strong{font-size:31px}.prop-ticket span{font-size:7px}.prop-student-grid span{padding:9px 7px;font-size:10px}.prop-student-grid b{font-size:23px}.prop-index{bottom:4%}.prop-media{height:90px}}
+@media(max-width:350px){body.reel-home .prop-stage{min-height:265px}.prop-window{width:78%;padding:8px 10px}.prop-ticket{right:2%;bottom:8%}.prop-label{font-size:18px}.prop-result small{font-size:8px}}
+/* Keep layered props optically distinct; flatten only the stacking context, not the 3D pose. */
+body.reel-home .prop-scene{transform-style:flat}
+body.reel-home .prop-window{z-index:2}
+body.reel-home .prop-ticket{z-index:4;transform:rotateY(-10deg) rotateZ(7deg)}
+@keyframes ticket-reveal{from{opacity:0;transform:translate(35px,25px) rotateZ(23deg) scale(.75)}to{opacity:1;transform:rotateY(-10deg) rotateZ(7deg)}}
+body.reel-home #lab-canvas{background:radial-gradient(ellipse at 50% 50%,#35393f,#1b1c1e 68%,#151214)}

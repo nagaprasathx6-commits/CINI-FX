@@ -1,0 +1,34 @@
+/* CINI DASH — crimson atelier / preview. UI uses true aspect ratios. */
+:root{color-scheme:dark;--dash-red:#3b9bf2;--dash-rose:#71b9fb;--dash-cream:#e3e7ed;--dash-shell:#171215;--dash-muted:#b7b9be;--dash-edge:#aacff02e}
+html,body{background:#100e10;color:var(--dash-cream)}
+body{background:radial-gradient(ellipse at 79% -12%,#454e5d 0,transparent 49%),linear-gradient(145deg,#191317,#0f0e10 75%);min-height:100svh}
+.top{background:#171215dc;border-color:var(--dash-edge);box-shadow:0 5px 40px #0004}
+.nav,.heading p,.foot,.best{color:var(--dash-muted)}.eyebrow,.hint{color:#9eccf4}
+.heading h1 b{background:linear-gradient(115deg,#9ccefc,#3799f1 70%,#1c75c5);background-clip:text;color:transparent}
+.game{border-color:#7bafdd45;background:#404348;box-shadow:0 25px 80px #000a}
+.stat,.icon-btn{background:linear-gradient(145deg,#2a2b2edc,#1b171ad8);border-color:#c4c9d048;color:#f2f3f6}
+.stat small{color:#c7cbd2}.stat .coin,.best b{color:#b3bdce}
+.icon-btn:hover,.secondary:hover,.locker-entry:hover{background:#393e47}
+.overlay{background:linear-gradient(90deg,#100b10ed,#1c1e21c4 38%,#2f333912 75%),linear-gradient(0deg,#0d0a0e55,transparent)}
+.modal h2{color:#f3f5f8;text-shadow:0 4px 28px #0c0d0e}.modal h2 b{color:#67b5fa}.modal p{color:#d8dade}
+.play{background:linear-gradient(140deg,#6fb8fb,#1e86e4 75%);border-color:#a4d3fc;color:#f6f7f9;box-shadow:0 10px 26px #2174bf33,inset 0 1px 2px #fff6}
+.secondary,.locker-entry{background:#1a131b9e;color:#eff1f5;border:1px solid #a9cded54;box-shadow:inset 0 1px #fff1}
+.goal{color:#aed2f3!important}.controls .control-group button{background:linear-gradient(145deg,#363a42,#1e1f21);border-color:#abd6fc39;box-shadow:inset 0 1px #e6e9ef22}
+.controls .control-group button:active{background:#3b9bf2;color:#fff}.zone-label{background:#1f2023c7;color:#b0d8fd;border-color:#9fcdf759}
+.award-toast{background:linear-gradient(145deg,#96ccfc,#47a1f1);color:#1a1b1d;box-shadow:0 9px 35px #3995e74a}
+.locker{background:#0f0c10e0;backdrop-filter:blur(12px);padding:max(12px,env(safe-area-inset-top)) 10px max(12px,env(safe-area-inset-bottom))}
+.locker-content{border:1px solid #b9c1ce48;background:radial-gradient(ellipse at 91% 0%,#393f47 0,transparent 50%),linear-gradient(150deg,#22191f,#151216 65%);border-radius:25px;box-shadow:0 36px 100px #000b,inset 0 1px #fff2;scrollbar-color:#4f5763 #22191f}
+.locker-head h2 span{color:#49a5f9}.locker-stats{color:#b9bcc2;border-color:#a9cded30}
+.gift-panel{background:linear-gradient(125deg,#4047533e,#242527);border-color:#81c0f946}
+.gift-result,.gift-panel small{color:#b0d3f3}.gift-track{background:#d3d9e31c}.gift-track i{background:linear-gradient(90deg,#2774ba,#49a2f2,#b9c2d2)}
+.skin{background:radial-gradient(ellipse at 50% 70%,#464e5a54,transparent 62%),linear-gradient(135deg,#2a2b2e,#211a1f);border-color:#a9cded33;color:#edeff3;padding:19px 6px 12px;isolation:isolate}
+.skin:before{content:"";display:block;position:absolute;z-index:-1;top:13px;left:10%;width:80%;height:70%;border-radius:50%;background:radial-gradient(ellipse,#71b9fb33 0,transparent 65%);pointer-events:none}
+.skin[aria-pressed=true]{background:radial-gradient(ellipse at 50% 65%,#4198e62d,transparent 61%),linear-gradient(145deg,#3b3f45,#1b1c1e);border-color:#74bbfb;box-shadow:inset 0 0 0 1px #74bbfb30,0 6px 22px #0006}
+.skin:hover:not(:disabled){border-color:#9ccefc}.skin:disabled{opacity:.74}
+.skin .tag{background:#160e15ce;color:#d8dde6;border:1px solid #73b7f547}.skin small,.locker-note{color:#babdc1}.skin b{font-size:15px;margin-top:4px}
+.skin svg,.skin canvas{display:block;aspect-ratio:9/11;object-fit:contain;width:auto!important;height:clamp(105px,14vw,155px)!important;max-width:100%;margin:5px auto 7px;transform-origin:50% 100%;filter:drop-shadow(0 6px 8px #0009)}
+.skin svg{aspect-ratio:4/5}
+.skin[aria-pressed=true] .runner-portrait{filter:drop-shadow(0 7px 12px #000a)}
+button:focus-visible,a:focus-visible{outline-color:#93cafc}
+@media(max-width:650px){.overlay{background:linear-gradient(90deg,#150f14ed,#1d1e2197),linear-gradient(0deg,#100c12aa,transparent);padding:20px}.skin svg,.skin canvas{height:clamp(102px,34vw,150px)!important}.skin{padding-top:16px}.locker-content{border-radius:20px;padding:15px}.locker-head h2{margin-top:4px}.locker-stats{gap:7px}.skin .tag{font-size:7px}.heading h1{font-size:42px}}
+@media(max-width:350px){.skin svg,.skin canvas{height:108px!important}.skin b{font-size:13px}.skin small{font-size:9px}}

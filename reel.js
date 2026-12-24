@@ -7,10 +7,10 @@ const intro=document.querySelector(".reel-intro-screen");
 if(intro&&!reduced){try{if(!sessionStorage.getItem("cinifx-reel-intro")){sessionStorage.setItem("cinifx-reel-intro","1");intro.classList.add("active");}}catch{intro.classList.add("active");}}
 const clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n)),lerp=(a,b,t)=>a+(b-a)*t,ease=t=>{t=clamp(t);return t*t*(3-2*t)},TAU=Math.PI*2;
 const palettes=[
- [[36,103,174],[229,248,255],[113,231,247]],
- [[23,142,128],[231,255,246],[155,244,198]],
- [[166,95,20],[255,246,222],[255,205,100]],
- [[144,60,111],[255,236,245],[255,164,194]]
+ [[64,70,80],[246,249,252],[0,132,250]],
+ [[78,82,92],[246,249,252],[9,142,255]],
+ [[69,79,88],[245,250,252],[0,120,239]],
+ [[49,57,69],[250,251,255],[0,140,255]]
 ];
 const sceneNames=["Create","Inspire","Nurture","Innovate"],artNames=["01 / TITLE DESIGN","02 / SIGNAL & CODE","03 / COMPOSITE LAYERS","04 / FINAL MASTER"];
 const phrases=[...document.querySelectorAll("[data-phrase]")],steps=[...document.querySelectorAll("[data-chapter]")];
@@ -190,9 +190,9 @@ const logoGlyphs={
  X:[[0,0],[.32,0],[.5,.29],[.68,0],[1,0],[.66,.51],[1,1],[.68,1],[.5,.71],[.32,1],[0,1],[.34,.51]]
 };
 const titleParts=[
- {g:"C",x:-1.52,y:.08,w:.91,h:1.02},{g:"I",x:-.49,y:.08,w:.28,h:1.02},
- {g:"N",x:-.08,y:.08,w:.98,h:1.02},{g:"I",x:1.03,y:.08,w:.28,h:1.02},
- {g:"F",x:-1.35,y:-1.18,w:1.16,h:1.10},{g:"X",x:-.01,y:-1.18,w:1.32,h:1.10}
+ {g:"C",x:-1.65,y:.08,w:.75,h:.89},{g:"I",x:-.79,y:.08,w:.18,h:.89},
+ {g:"N",x:-.50,y:.08,w:.72,h:.89},{g:"I",x:.34,y:.08,w:.18,h:.89},
+ {g:"F",x:-1.58,y:-1.17,w:.77,h:1.08},{g:"X",x:-.70,y:-1.17,w:1.05,h:1.08}
 ];
 const faceNormal=(a,b,c)=>unit3(cross3(b.map((v,i)=>v-a[i]),c.map((v,i)=>v-a[i])));
 function area2(points){return points.reduce((a,p,i)=>{const q=points[(i+1)%points.length];return a+p[0]*q[1]-p[1]*q[0]},0);}
@@ -257,9 +257,9 @@ function stageIdentity(faces,chapter,p,t,pal,wire){
 }
 function titleMaterial(raw,finish,accent=false){
  const key=accent?raw[2]:raw[0],lit=raw[1],accentCol=raw[2];
- if(finish===1)return [[112,127,158],[238,246,255],accentCol];
- if(finish===2)return [[24,39,66],[151,181,210],accentCol];
- return [key.map((c,i)=>lerp(c,lit[i],accent?.14:.42)),lit,accentCol];
+ if(finish===1)return [accent?[8,97,196]:[126,132,145],[246,251,255],accentCol];
+ if(finish===2)return [accent?[0,71,159]:[37,42,52],[189,201,215],accentCol];
+ return [key.map((c,i)=>lerp(c,lit[i],accent?.045:.66)),lit,accentCol];
 }
 function drawTitle(ctx,cx,cy,s,rot,pal,chapter,t,p,wire=0,labMode=false){
  const faces=[],phase=p*4-chapter,soft=Math.sin(Math.PI*phase)**2,material=finishIndex;
@@ -268,10 +268,24 @@ function drawTitle(ctx,cx,cy,s,rot,pal,chapter,t,p,wire=0,labMode=false){
   const g=titleParts[i],iter=(i-2.5),lift=labMode?0:soft*.12*Math.sin(t*.6+iter*.8),sep=labMode?0:soft*.045*iter;
   const z=.18+.06*Math.cos(i*.9+t*.55)+lift;
   const stretch=1+soft*(chapter===3?.08:.025),ox=g.x*stretch+sep,oy=g.y+(chapter===2?soft*.045*(i<4?1:-1):0);
-  const mat=titleMaterial(pal,material,i>=4);
+  const mat=titleMaterial(pal,material,false);
   const outline=logoGlyphs[g.g].map(([x,y])=>[ox+x*g.w,oy+y*g.h]);
   titleSolid(faces,outline,z+.16,z-.37,mat,"letter",wire,.047);
  }
+ // The blue filmstrip is the signature of the actual CINI FX logo: open
+ // sprocket frame, curved lower loop, edge notches and three floating pixels.
+ const fx=titleMaterial(pal,finishIndex,true);
+ const z=.38,back=-.17,profile=[[.52,-.62],[.80,-.22],[.77,-.72],[.87,-.87],[1.30,-.87],[1.45,-.76],[1.70,-.77],[1.50,-1.12],[.89,-1.12],[.56,-.79]];
+ titleSolid(faces,profile,z,back,fx,"letter",wire,.035);
+ titleBox(faces,1.37,-.82,.09,.99,back,.55,fx,"letter",wire);titleBox(faces,1.62,-.78,.09,.88,back,.55,fx,"letter",wire);titleBox(faces,1.37,.12,.29,.10,back,.55,fx,"letter",wire);
+ for(let j=0;j<4;j++){
+  const y=-.73+j*.225;
+  // Tapered top bridges leave real negative space between visible sprockets.
+  titleBox(faces,1.39,y,.28,.065,back,.55,fx,"letter",wire);
+ }
+ titleSolid(faces,[[.53,.28],[.74,.49],[1.23,.49],[1.23,.30],[.91,.30],[.53,-.04]],z,back,fx,"letter",wire,.035);
+ const tiles=[[.87,.62,.25],[1.21,.85,.20],[1.31,.57,.12]];
+ for(let j=0;j<tiles.length;j++){const [x,y,w]=tiles[j],b=labMode?0:Math.sin(t*1.4+j)*.023;titleBox(faces,x,y+b,w,w,back+.06,.32,fx,"letter",wire)}
  const transformed=faces.map(f=>{
   const points3=f.verts.map(v=>rot(...v)),points=points3.map(v=>projected(v,cx,cy,s)),n=unit3(rot(...f.normal)),z=points3.reduce((a,v)=>a+v[2],0)/points3.length;
   return {...f,n,points,z};
@@ -312,11 +326,12 @@ function drawTitle(ctx,cx,cy,s,rot,pal,chapter,t,p,wire=0,labMode=false){
 function renderReel(now){
  const [w,h]=fit(canvas),ctx=canvas.getContext("2d",{alpha:true});if(!ctx)return;
  ctx.clearRect(0,0,w,h);
- const p=progress,chapter=Math.min(3,Math.floor(p*4)),pal=mixPalette(p),t=reduced?0:now*.00038,cx=w*.51,cy=h*.49,s=Math.min(w*.236,h*.278);
+ const p=progress,chapter=Math.min(3,Math.floor(p*4)),pal=mixPalette(p),t=reduced?0:now*.00038,cx=w*.51,cy=h*.49,s=Math.min(w*.215,h*.278);
  // Readable title face at rest, real depth at all angles and unrestricted
  // pointer-driven yaw. Chapter motion is restrained so text stays legible.
- const rot=makeRotation(.20+.09*Math.sin(p*Math.PI*2)+pointer.y*.25+dragPitch,-.27+.37*Math.sin(p*Math.PI*2)+Math.sin(t*.60)*.05+pointer.x*.27+dragYaw,-.055+.055*Math.sin(p*TAU));
- glow(ctx,cx,cy,s*1.15,pal);
+ const rot=makeRotation(.20+.09*Math.sin(p*Math.PI*2)+Math.sin(t*.83)*.035+pointer.y*.25+dragPitch,-.27+.37*Math.sin(p*Math.PI*2)+Math.sin(t*1.05)*.17+pointer.x*.27+dragYaw,-.055+.055*Math.sin(p*TAU));
+ // Keep the title defined by red lacquer and neutral reflections, not a glow.
+
  drawTitle(ctx,cx,cy,s,rot,pal,chapter,t,p,0);
  canvas.dataset.rendered=String(Math.round(p*1000));canvas.dataset.visual="title-system";canvas.dataset.finish=["Opal","Chrome","Obsidian"][finishIndex];canvas.dataset.identity="CINI FX";
 }
@@ -376,6 +391,6 @@ if(lab&&labScrub&&labPlay){
  function stopLabDrag(){labDrag=null;lab.classList.remove("grabbing");}lab.addEventListener("pointerup",stopLabDrag);lab.addEventListener("pointercancel",stopLabDrag);
  lab.addEventListener("keydown",e=>{if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Home"].includes(e.key))return;e.preventDefault();if(e.key==="Home"){labYaw=0;labPitch=0;}if(e.key==="ArrowLeft")labYaw-=.18;if(e.key==="ArrowRight")labYaw+=.18;if(e.key==="ArrowUp")labPitch=clamp(labPitch-.16,-1.15,1.15);if(e.key==="ArrowDown")labPitch=clamp(labPitch+.16,-1.15,1.15);lab.dataset.orbit=labYaw.toFixed(3);labDraw();});
 
- new ResizeObserver(labDraw).observe(lab);new IntersectionObserver(([e])=>{labVisible=e.isIntersecting;if(!labVisible&&labPlaying)stopLab();else if(labVisible)labDraw();},{threshold:.03}).observe(lab);setLab(0);
+ let labAutoDone=false;new ResizeObserver(labDraw).observe(lab);new IntersectionObserver(([e])=>{labVisible=e.isIntersecting;if(!labVisible&&labPlaying)stopLab();else if(labVisible){labDraw();if(!reduced&&!labAutoDone&&labValue===0){labAutoDone=true;labPlay.click();}}},{threshold:.38}).observe(lab);setLab(0);
 }
 })();
