@@ -1,0 +1,22 @@
+/* Shared Midnight chrome. Editing artboards, source media and grade controls retain their actual colors. */
+@import url("reel-fonts.css");
+:root{color-scheme:dark;--studio-ink:#edf4ff;--studio-muted:#9aacc3;--studio-edge:#2b3749;--studio-blue:#2c92ff}
+html{background:#06090f}
+body{font-family:"CINI DM Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;background:#080c13!important;color:var(--studio-ink)}
+:where(.top,header.bar,body>header){background:#0a101a!important;border-color:#263344!important;box-shadow:0 7px 22px #0002}
+:where(.modebar,.workspace-heading,.viewer-bar,.viewport-head,.toolbar,.panel-header,.timeline-top){background:#0e1725!important;border-color:#28374b!important}
+:where(.panel,.left,.right,.outliner,.inspector,.center,.layers,.preview,.library){border-color:#253246!important;background:#101823!important}
+:where(.panel>header,.inspector-tabs,.layer-tools,.timeline>header){background:#151f2e!important;border-color:#29384c!important}
+:where(button,.import){font-family:inherit;transition:border-color .18s,background-color .18s,box-shadow .18s}
+:where(button,.import):not(:disabled):hover{border-color:#467fae;box-shadow:0 3px 15px #147bfa12}
+:where(button,.import):focus-visible{outline:2px solid #57aaff;outline-offset:2px}
+:where(a,button,input,select,textarea):focus-visible{outline-color:#66b3ff}
+:where(.primary,.btn.primary){color:#fff!important;background:#147eeb!important;border-color:#3a99ff!important}
+:where(.primary,.btn.primary):not(:disabled):hover{background:#258fff!important}
+:where(h1,h2,h3,.brand){font-family:"CINI Manrope","CINI DM Sans",-apple-system,sans-serif;letter-spacing:-.035em}
+:where(.viewer,.monitor,.capmonitor,#viewport,#canvas-scroll){background-color:#050911!important;border-color:#263449!important}
+:where(input:not([type=range]):not([type=file]):not([type=color]),select,textarea){border-color:#314359}
+:where(input[type=range]){accent-color:#339aff}
+:where(.timeline,.trackbody,.rail){border-color:#28364a}
+:where(footer){color:#8ea3bb}
+@media(prefers-reduced-motion:reduce){button{transition:none!important}}

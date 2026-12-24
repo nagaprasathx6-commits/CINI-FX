@@ -9,3 +9,8 @@ Captions: multilingual Whisper Tiny q8 CPU/WASM, local source decode and recogni
 Vault: IndexedDB origin-local data; export backups because storage may be cleared. 88 existing Kenney CC0 nonmusical effects; license STUDIO-SFX-LICENSE.txt. Optional Google Drive selected-file upload requires user-configured OAuth client ID and consent; manual save/download alternative.
 Local models: https://huggingface.co/onnx-community/whisper-tiny ; https://huggingface.co/Xenova/modnet ; https://huggingface.co/docs/transformers.js
 Mobile device capabilities, performance and browser codecs vary. Native desktop apps, APK execution and paid AI generation are not included.
+
+Midnight edition additions:
+Dedicated Color Grade workspace with 36 built-in RGB color recipes, local image/video grading, before/after/split, RGB histogram and luma waveform, export PNG and browser-supported WebM/MP4 with original audio, grade JSON.
+Preset Library: 167 original resources (100 editable designs, 27 animation effects, 36 grade recipes, 4 bundled font families), search/category filters, actual rendered template atlas, direct editor links.
+Arcade: improved 2.5D web rendering, atmospheric lighting, scenery details, motion and controls; not a native Unity/Android APK.
