@@ -7,10 +7,10 @@ const intro=document.querySelector(".reel-intro-screen");
 if(intro&&!reduced){try{if(!sessionStorage.getItem("cinifx-reel-intro")){sessionStorage.setItem("cinifx-reel-intro","1");intro.classList.add("active");}}catch{intro.classList.add("active");}}
 const clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n)),lerp=(a,b,t)=>a+(b-a)*t,ease=t=>{t=clamp(t);return t*t*(3-2*t)},TAU=Math.PI*2;
 const palettes=[
- [[63,91,182],[226,239,255],[124,158,255]],
- [[37,117,128],[218,255,245],[81,216,202]],
- [[105,84,158],[240,218,255],[199,138,247]],
- [[139,77,48],[255,230,190],[244,160,106]]
+ [[40,128,168],[229,253,255],[114,229,239]],
+ [[43,131,106],[231,255,235],[138,239,188]],
+ [[156,104,45],[255,244,210],[255,203,109]],
+ [[169,85,78],[255,239,223],[255,184,154]]
 ];
 const sceneNames=["Create","Inspire","Nurture","Innovate"],artNames=["THE ORIGIN / 01","THE CURRENT / 02","THE LAYERS / 03","THE FUSION / 04"];
 const phrases=[...document.querySelectorAll("[data-phrase]")],steps=[...document.querySelectorAll("[data-chapter]")];
