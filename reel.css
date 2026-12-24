@@ -89,3 +89,22 @@
 }
 @media(prefers-reduced-motion:reduce){.reel-phrase.current .kinetic-glyph{animation:none!important;transform:none!important;opacity:1!important}.reel-intro-screen{display:none!important}}
 .reel-phrase h2 .kinetic-glyph:not(.glyph-dot){color:inherit!important}
+/* Prominent first-frame social calls to action, with official external destinations. */
+.reel-actions.social-actions{display:flex;flex-direction:column;align-items:flex-start;gap:11px;width:min(100%,440px)}
+.social-button-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%}
+.social-cta{display:grid;grid-template-columns:34px minmax(0,1fr) 14px;gap:11px;align-items:center;min-height:63px;min-width:0;padding:12px 13px;border-radius:7px;color:white;border:1px solid #ffffff30;box-shadow:0 9px 25px #0004;position:relative;overflow:hidden;isolation:isolate;transition:transform .22s,filter .22s,box-shadow .22s}
+.social-cta::after{content:"";position:absolute;inset:-40% -80%;background:linear-gradient(112deg,transparent 30%,#ffffff2a 49%,transparent 67%);transform:translateX(-55%);pointer-events:none;transition:transform .5s;z-index:-1}
+.social-cta:hover{transform:translateY(-3px);filter:brightness(1.12);box-shadow:0 15px 35px #0006}.social-cta:hover::after{transform:translateX(55%)}.social-cta:active{transform:scale(.985)}
+.insta-cta{background:linear-gradient(125deg,#7642c1,#be3f81 52%,#d86b43)}
+.yt-cta{background:#d81625}
+.social-text{display:grid;min-width:0;gap:3px;text-align:left}.social-text small{font-size:9px;font-weight:750;letter-spacing:.13em;line-height:1.05;color:#ffffffd9}.social-text strong{font-size:20px;font-weight:760;line-height:1.05;letter-spacing:-.025em;white-space:nowrap}.social-arrow{font-size:15px;opacity:.9;align-self:start}
+.reel-cta.social-explore{background:none;min-height:25px;padding:4px 1px;color:#d6ddef;border:0;border-bottom:1px solid #c9d7f063;font-size:12px;gap:8px;line-height:1.3}.reel-cta.social-explore:hover{background:none;color:#fff}
+@media(max-width:760px){
+ .reel-actions.social-actions{gap:5px;width:min(100%,390px);margin-top:3px}
+ .social-button-row{gap:7px}
+ .social-cta{min-height:48px;grid-template-columns:23px minmax(0,1fr) 9px;padding:7px;gap:6px;border-radius:5px}
+ .social-cta svg{width:23px;height:23px}.social-text{gap:2px}.social-text small{font-size:7px;letter-spacing:.09em}.social-text strong{font-size:15px}.social-arrow{font-size:10px}
+ .reel-cta.social-explore{font-size:10px;min-height:19px;padding:2px 0}
+}
+@media(max-width:350px){.social-text strong{font-size:13px}.social-cta{padding:6px;gap:5px;grid-template-columns:20px minmax(0,1fr) 8px}.social-cta svg{width:20px;height:20px}}
+@media(prefers-reduced-motion:reduce){.social-cta,.social-cta::after{transition:none!important}}
