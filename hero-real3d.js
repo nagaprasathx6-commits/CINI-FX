@@ -4,7 +4,7 @@ let canvas=document.getElementById('hero3d-canvas');const visual=document.getEle
 const css=document.body;
 if(canvas&&visual){
 try{
-let renderer,software=false;try{renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'});}catch(error){software=true;const alternate=canvas.cloneNode(false);canvas.replaceWith(alternate);canvas=alternate;renderer=new SoftwareRenderer(canvas);}
+let renderer,software=false;try{const context=canvas.getContext('webgl2',{alpha:true,depth:true,stencil:false,antialias:true,premultipliedAlpha:true,preserveDrawingBuffer:false,powerPreference:'high-performance',failIfMajorPerformanceCaveat:false});if(!context)throw new Error('WebGL2 unavailable; use the software renderer.');renderer=new THREE.WebGLRenderer({canvas,context,alpha:true,antialias:true,powerPreference:'high-performance'});}catch(error){software=true;const alternate=canvas.cloneNode(false);canvas.replaceWith(alternate);canvas=alternate;renderer=new SoftwareRenderer(canvas);}
 renderer.setClearColor(0x07101c,0);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;
 const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(38,1,.1,50);
 const rig=new THREE.Group();scene.add(rig);

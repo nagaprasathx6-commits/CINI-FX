@@ -1,0 +1,21 @@
+/* Optional tactile polish, scoped to the existing homepage controls. */
+body.reel-home :is(#menu,#launch-enter,#launch-pause,#hero-mode-toggle,#reset-view,.studio-entry,.social-explore,.film-step,[data-world],[data-lab-frame],#reel-play,#lab-play,.cinifx-touch-settings button):focus-visible {
+ outline:2px solid #9edbff;outline-offset:4px;
+}
+@media (hover:hover) and (pointer:fine){
+ body.reel-home :is(#menu,#launch-enter,#launch-pause,#hero-mode-toggle,#reset-view,.film-step,[data-world],[data-lab-frame],#reel-play,#lab-play,.cinifx-touch-settings button):hover {filter:brightness(1.13)}
+}
+body.reel-home :is(#menu,#launch-pause,#hero-mode-toggle,#reset-view,.studio-entry,.social-explore,.film-step,[data-world],[data-lab-frame],#reel-play,#lab-play,.cinifx-touch-settings button):active {
+ scale:.97;filter:brightness(.93);
+}
+body.reel-home .cinifx-touch-settings {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 20px;padding:14px 16px;margin:20px auto 10px;border:1px solid #31516a;background:#0e1b2b;border-radius:14px;color:#e5f1ff;box-sizing:border-box;width:calc(100% - 40px);max-width:1180px}
+.cinifx-touch-copy{flex:1;min-width:min(240px,100%);display:grid;gap:4px}
+.cinifx-touch-copy strong{font-size:14px;letter-spacing:.01em;color:#e9f3ff}.cinifx-touch-copy p{font-size:12px;line-height:1.5;color:#aec6dd;margin:0}
+.cinifx-touch-actions{display:flex;flex-wrap:wrap;gap:8px}
+.cinifx-touch-settings button{min-height:44px;min-width:96px;border-radius:10px;padding:9px 13px;font:600 12px/1.35 system-ui,sans-serif;background:#203851;color:#e8f5ff;border:1px solid #557da0;cursor:pointer}
+.cinifx-touch-settings button[aria-pressed="true"]{background:#0e4b90;border-color:#72befa;color:#f7fbff}
+.cinifx-touch-settings button:disabled{opacity:1;cursor:not-allowed;background:#152333;color:#92a9bc;border-color:#38526b}
+@media(prefers-reduced-motion:reduce){
+ body.reel-home :is(#menu,#launch-enter,#launch-pause,#hero-mode-toggle,#reset-view,.studio-entry,.social-explore,.film-step,[data-world],[data-lab-frame],#reel-play,#lab-play,.cinifx-touch-settings button) {transition:none!important}
+ body.reel-home :is(#menu,#launch-pause,#hero-mode-toggle,#reset-view,.studio-entry,.social-explore,.film-step,[data-world],[data-lab-frame],#reel-play,#lab-play,.cinifx-touch-settings button):active{scale:none}
+}
