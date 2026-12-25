@@ -14,9 +14,9 @@ const lightBlue=new THREE.MeshBasicMaterial({color:0x60c5ff});const accent=new T
 const gentle=new THREE.MeshBasicMaterial({color:0x3769a3});
 function mesh(g,m,p,xyz=[0,0,0],rot=[0,0,0]){const o=new THREE.Mesh(g,m);o.position.set(...xyz);o.rotation.set(...rot);p.add(o);return o}
 function box(p,m,x,y,z,dx,dy,dz){return mesh(new THREE.BoxGeometry(dx,dy,dz),m,p,[x,y,z])}
-function cyl(p,m,x,y,z,r1,r2,h,n=32,axis='y'){let o=mesh(new THREE.CylinderGeometry(r1,r2,h,software?Math.min(n,32):n),m,p,[x,y,z]);if(axis==='z')o.rotation.x=Math.PI/2;return o}
-function tor(p,m,x,y,z,r,t=.035,n=110){return mesh(new THREE.TorusGeometry(r,t,software?6:9,software?Math.min(n,55):n),m,p,[x,y,z])}
-function ring(p,m,x,y,z,r,inner,depth,bevel=.035){const s=new THREE.Shape();s.absarc(0,0,r,0,Math.PI*2,false);const h=new THREE.Path();h.absarc(0,0,inner,0,Math.PI*2,true);s.holes.push(h);const g=new THREE.ExtrudeGeometry(s,{depth,bevelEnabled:true,bevelSize:bevel,bevelThickness:bevel,bevelSegments:software?1:3,curveSegments:software?22:64,steps:1});return mesh(g,m,p,[x,y,z-depth/2]);}
+function cyl(p,m,x,y,z,r1,r2,h,n=32,axis='y'){let o=mesh(new THREE.CylinderGeometry(r1,r2,h,software?Math.min(n,28):n),m,p,[x,y,z]);if(axis==='z')o.rotation.x=Math.PI/2;return o}
+function tor(p,m,x,y,z,r,t=.035,n=110){return mesh(new THREE.TorusGeometry(r,t,software?5:9,software?Math.min(n,42):n),m,p,[x,y,z])}
+function ring(p,m,x,y,z,r,inner,depth,bevel=.035){const s=new THREE.Shape();s.absarc(0,0,r,0,Math.PI*2,false);const h=new THREE.Path();h.absarc(0,0,inner,0,Math.PI*2,true);s.holes.push(h);const g=new THREE.ExtrudeGeometry(s,{depth,bevelEnabled:true,bevelSize:bevel,bevelThickness:bevel,bevelSegments:software?1:3,curveSegments:software?18:64,steps:1});return mesh(g,m,p,[x,y,z-depth/2]);}
 function bar(p,m,a,b,r=.045,n=12){let va=new THREE.Vector3(...a),vb=new THREE.Vector3(...b),dir=vb.clone().sub(va),mid=va.clone().add(vb).multiplyScalar(.5);let o=mesh(new THREE.CylinderGeometry(r,r,dir.length(),n),m,p,mid.toArray());o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());return o;}
 function plate(p,m,pos,w,h,d=.04,bevel=.045){const sh=new THREE.Shape(),x=-w/2,y=-h/2,r=Math.min(bevel,w/4,h/4);sh.moveTo(x+r,y);sh.lineTo(x+w-r,y);sh.quadraticCurveTo(x+w,y,x+w,y+r);sh.lineTo(x+w,y+h-r);sh.quadraticCurveTo(x+w,y+h,x+w-r,y+h);sh.lineTo(x+r,y+h);sh.quadraticCurveTo(x,y+h,x,y+h-r);sh.lineTo(x,y+r);sh.quadraticCurveTo(x,y,x+r,y);return mesh(new THREE.ExtrudeGeometry(sh,{depth:d,bevelEnabled:true,bevelSegments:2,bevelSize:.018,bevelThickness:.018,curveSegments:5}),m,p,pos);}
 function setInstanced(g,m,p,count,transform){const o=new THREE.InstancedMesh(g,m,count),dummy=new THREE.Object3D();for(let i=0;i<count;i++){dummy.position.set(0,0,0);dummy.rotation.set(0,0,0);dummy.scale.setScalar(1);transform(dummy,i,count);dummy.updateMatrix();o.setMatrixAt(i,dummy.matrix)}p.add(o);return o}
@@ -97,14 +97,14 @@ let width=0,height=0,visible=true,paused=false,raf=0,last=0,elapsed=0,prev=0,fra
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let yaw=-.10,pitch=.075,targetYaw=-.10,targetPitch=.075,drag=null,quality=Math.min(devicePixelRatio,software?1:1.4),cost=0,fr=0,dprChanged=false;
 function resize(){const r=canvas.getBoundingClientRect();if(r.width<2||r.height<2)return false;const w=Math.round(r.width),h=Math.round(r.height);if(w===width&&h===height&&!dprChanged)return true;width=w;height=h;dprChanged=false;renderer.setPixelRatio(quality);renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=38;camera.position.set(0,1.05,10.6*Math.max(1,1.11/camera.aspect));camera.lookAt(0,-.2,0);camera.updateProjectionMatrix();return true;}
-function render(now=performance.now()){if(!resize()||css.dataset.heroMode!=='portal')return;const dt=Math.min(.05,last? (now-last)/1000:0);last=now; if(!paused&&!reduced.matches)elapsed+=dt;
-yaw+=(targetYaw-yaw)*.16;pitch+=(targetPitch-pitch)*.16;rig.rotation.y=yaw;rig.rotation.x=pitch;
+function render(now=performance.now()){if(!resize()||css.dataset.heroMode!=='portal')return;const dt=Math.min(.05,last? (now-last)/1000:0);last=now; if(!paused&&!reduced.matches&&!software)elapsed+=dt;
+if(software){yaw=targetYaw;pitch=targetPitch}else{yaw+=(targetYaw-yaw)*.16;pitch+=(targetPitch-pitch)*.16;}rig.rotation.y=yaw;rig.rotation.x=pitch;
 barrel.rotation.y=-.15+Math.sin(elapsed*.47)*.055;barrel.rotation.x=.045;
 iris.rotation.z=elapsed*.055;innerGlow.rotation.z=elapsed*.15;lensUV.uniforms.time.value=elapsed;
 orbitDot.position.set(2.51*Math.cos(elapsed*.2),2.51*Math.sin(elapsed*.2),-.05);
 hinge.rotation.z=.40+.095*Math.sin(elapsed*.75);cameraRig.rotation.y=.48+.07*Math.sin(elapsed*.65);
 const start=performance.now();renderer.render(scene,camera);cost=cost*.93+(performance.now()-start)*.07;frames++;canvas.dataset.frames=String(frames);canvas.dataset.triangles=String(renderer.info.render.triangles);canvas.dataset.engine=software?'software-real-3d':'webgl-real-3d';if(cost>22&&quality>.85&&frames%45===0){quality=Math.max(.85,quality-.15);dprChanged=true}}
-function tick(now){raf=0;if(!visible||css.dataset.heroMode!=='portal'||document.hidden)return;const active=!paused&&!reduced.matches;const moving=Math.abs(targetYaw-yaw)+Math.abs(targetPitch-pitch)>.001;if(now-prev>(software?46:25)||!active){render(now);prev=now}if(active||moving)raf=requestAnimationFrame(tick)}
+function tick(now){raf=0;if(!visible||css.dataset.heroMode!=='portal'||document.hidden)return;const active=!software&&!paused&&!reduced.matches;const moving=Math.abs(targetYaw-yaw)+Math.abs(targetPitch-pitch)>.001;if(software||now-prev>25||!active){render(now);prev=now}if(active||(!software&&moving))raf=requestAnimationFrame(tick)}
 function wake(){if(!raf&&visible&&css.dataset.heroMode==='portal'&&!document.hidden){raf=requestAnimationFrame(tick)}}
 canvas.tabIndex=0;canvas.setAttribute('aria-label','Live 3D lens, drag to rotate. Arrow keys rotate; Home resets.');
 canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);canvas.classList.add('dragging');wake()});

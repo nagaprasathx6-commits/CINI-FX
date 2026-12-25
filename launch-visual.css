@@ -66,3 +66,9 @@ body.launch-edition .launch-hud{z-index:7}
 body.launch-edition .launch-caption{z-index:7}
 body.launch-edition[data-hero-mode=title] .hero-mode-toggle[hidden]{display:none!important}
 @media(max-width:760px){body.launch-edition .launch-scene{inset:4% 0 5%}body.launch-edition .launch-visual .launch-enter{top:80%}}
+/* Software fallback draws the geometry on demand rather than burning CPU at idle.
+   Its idle drift is compositor-only; drag and keyboard still rotate the genuine scene. */
+.hero3d-canvas[data-engine="software-real-3d"]{animation:software-float 8s ease-in-out infinite;will-change:transform}
+.launch-visual.is-paused .hero3d-canvas,.hero3d-canvas.dragging{animation-play-state:paused}
+@keyframes software-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@media(prefers-reduced-motion:reduce){.hero3d-canvas[data-engine="software-real-3d"]{animation:none!important}}
