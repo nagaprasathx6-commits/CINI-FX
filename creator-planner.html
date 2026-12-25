@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d17"><meta name="description" content="Plan your video production, storyboard, gear, schedule and budget. Free, local-first CINI FX workspace.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://openrouter.ai; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'">
+<title>Creator Project Planner · CINI FX</title>
+<link rel="icon" href="logo.jpg"><link rel="stylesheet" href="creator-planner.css"><script defer src="creator-planner.js"></script>
+</head><body>
+<header class="topbar">
+  <a class="brand" href="index.html" aria-label="CINI FX home"><span class="brandmark">CINI<span>FX</span></span><span class="brandtext">CINI FX<small>CREATIVE WORKSPACE</small></span></a>
+  <nav aria-label="Site navigation"><a href="studio-suite.html">Studio</a><a href="index.html">Home</a></nav>
+  <div class="topactions"><span class="live-dot" id="saveStatus" role="status">Local workspace</span><button id="exportBtn" class="secondary">Export project</button><button id="printBtn" class="primary">Print / PDF <span aria-hidden="true">↗</span></button></div>
+</header>
+<main>
+  <section class="hero">
+    <div><div class="eyebrow"><span class="tiny-line"></span> PRODUCTION / PLAN <span class="version">V1.0</span></div><h1>From idea<br>to <span>action.</span></h1><p>Every frame has a plan. Build a shot list, storyboard, gear checklist, shooting schedule and budget — all in one private workspace.</p><div class="hero-actions"><button class="primary" id="startBtn">Start planning <span aria-hidden="true">↓</span></button><button class="secondary" id="sampleBtn">Load example</button></div></div>
+    <div class="hero-art" aria-hidden="true"><div class="viewfinder"><div class="framing f1"></div><div class="framing f2"></div><div class="framing f3"></div><div class="framing f4"></div><div class="timeline"><span></span><span></span><span></span><span></span><span></span></div><span class="rec">● PRE-PRODUCTION</span><span class="focus">01 / PLAN</span><div class="clapper"><div class="clapper-top"></div><div class="clapper-base"><strong>SCENE 01</strong><i></i><i></i><b>ROLL · TAKE · FRAME</b></div></div><span class="timecode">00:00:00:00</span></div></div>
+  </section>
+  <div class="notice"><span class="pill"><i></i> LOCAL FIRST</span><span>Manual tools work without an API key. Projects are saved in this browser, not on CINI FX servers.</span><button class="textbtn" id="newMobileBtn">New project</button><button class="textbtn" id="importBtn">Import project ↗</button><input id="importFile" type="file" accept=".json,application/json" hidden></div>
+
+  <section id="workspace" class="workspace" aria-label="Project planner">
+    <div class="metrics">
+      <article><span>SHOT LIST</span><strong id="statShots">0 / 0</strong><small>shots ready</small></article>
+      <article><span>SCREEN TIME</span><strong id="statDuration">0:00</strong><small id="statDurationNote">target 1:00</small></article>
+      <article><span>GEAR</span><strong id="statGear">0 / 0</strong><small>items packed</small></article>
+      <article><span>BUDGET</span><strong id="statBudget">₹0</strong><small id="statBudgetNote">estimated production cost</small></article>
+    </div>
+    <div class="workgrid">
+      <aside class="sidebar">
+        <span class="side-label">WORKSPACE</span>
+        <nav class="tabs" aria-label="Planner sections">
+          <button data-page="brief" class="tab active" aria-selected="true"><span>01</span>Project brief</button>
+          <button data-page="shots" class="tab" aria-selected="false"><span>02</span>Shot list</button>
+          <button data-page="boards" class="tab" aria-selected="false"><span>03</span>Storyboard</button>
+          <button data-page="gear" class="tab" aria-selected="false"><span>04</span>Gear checklist</button>
+          <button data-page="schedule" class="tab" aria-selected="false"><span>05</span>Schedule</button>
+          <button data-page="budget" class="tab" aria-selected="false"><span>06</span>Budget</button>
+          <button data-page="ai" class="tab ai-tab" aria-selected="false"><span>✦</span>AI Assistant</button>
+        </nav>
+        <div class="sidebar-foot"><span>PROJECT FILE</span><strong id="sideName">Untitled project</strong><button id="newBtn" class="textbtn">New blank project</button><small>Export a backup before clearing storage.</small></div>
+      </aside>
+      <div class="panel-area">
+        <section id="page-brief" class="panel">
+          <div class="panelhead"><div class="section-index">01 / PROJECT BRIEF</div><h2>Set the direction.</h2><p>Start with the basics. Everything else builds on this brief.</p></div>
+          <div class="formgrid">
+            <label class="wide">Project title<input id="title" type="text" maxlength="120" placeholder="My next film"></label>
+            <label>Production format<select id="format"><option>Social reel</option><option>Short film</option><option>Documentary</option><option>Interview</option><option>Product video</option><option>YouTube explainer</option><option>Other</option></select></label>
+            <label>Target duration (seconds)<input type="number" id="duration" min="1" max="36000" step="1" value="60"></label>
+            <label>Aspect ratio<select id="aspect"><option value="9:16">9:16 · Vertical</option><option value="16:9">16:9 · Landscape</option><option value="1:1">1:1 · Square</option><option value="2.39:1">2.39:1 · Cinema</option><option value="4:5">4:5 · Social</option></select></label>
+            <label>Shoot location<input id="location" maxlength="150" placeholder="Studio / Coimbatore"></label>
+            <label class="wide">Idea or synopsis<textarea id="idea" rows="4" maxlength="2500" placeholder="Describe the story, audience and visual mood..."></textarea></label>
+            <label>Producer / lead<input id="lead" maxlength="100" placeholder="Your name"></label>
+            <label>Project budget (₹)<input id="budgetTarget" type="number" min="0" max="100000000" step="1" placeholder="0"></label>
+          </div>
+          <div class="action-section"><div><h3>Get a practical starting point.</h3><p>Use the selected format to create a starter plan. No AI or network required. You can edit every item.</p></div><button class="primary" id="templateBtn">Generate starter plan <span>↗</span></button></div>
+          <p class="helper">Starter plans are editable templates, not generated factual production estimates. Add your real locations, timings and prices.</p>
+        </section>
+        <section id="page-shots" class="panel" hidden>
+          <div class="panelhead"><div class="section-index">02 / SHOT LIST</div><h2>Design the sequence.</h2><p>Order your scenes, set timing and camera movement, and mark shots as ready.</p></div>
+          <div class="toolbar"><button class="primary" id="addShot">＋ Add shot</button><span class="muted">Move ↑ ↓ to reorder · changes save locally</span></div>
+          <div id="shotList" class="list"></div>
+        </section>
+        <section id="page-boards" class="panel" hidden>
+          <div class="panelhead"><div class="section-index">03 / STORYBOARD</div><h2>See the whole story.</h2><p>Attach your own frame reference to each shot or plan the composition with notes.</p></div>
+          <div class="toolbar"><button class="primary" id="addBoard">＋ Add storyboard shot</button><span class="muted">Images stay local · max 1 reference per shot</span></div>
+          <div id="boardList" class="boards"></div>
+        </section>
+        <section id="page-gear" class="panel" hidden>
+          <div class="panelhead"><div class="section-index">04 / GEAR CHECKLIST</div><h2>Pack with confidence.</h2><p>Check off equipment and accessories before leaving for the shoot.</p></div>
+          <div class="toolbar"><button class="primary" id="addGear">＋ Add item</button><span class="muted" id="gearProgress">0 packed</span></div>
+          <div id="gearList" class="list"></div>
+        </section>
+        <section id="page-schedule" class="panel" hidden>
+          <div class="panelhead"><div class="section-index">05 / SHOOTING SCHEDULE</div><h2>Make the day count.</h2><p>Plan call times, location moves and responsibilities.</p></div>
+          <div class="toolbar"><button class="primary" id="addSchedule">＋ Add activity</button><span class="muted">Set a date and start time</span></div>
+          <div id="scheduleList" class="list"></div>
+        </section>
+        <section id="page-budget" class="panel" hidden>
+          <div class="panelhead"><div class="section-index">06 / BUDGET</div><h2>Stay on budget.</h2><p>Record estimated costs in INR. Adjust quantities and unit prices to see totals.</p></div>
+          <div class="toolbar"><button class="primary" id="addBudget">＋ Add cost</button><span class="muted">No payment, just planning</span></div>
+          <div id="budgetList" class="list"></div>
+          <div class="budgetSummary"><span>Estimated total</span><strong id="totalBudget">₹0</strong><small id="budgetBalance">Set a target in your project brief.</small></div>
+        </section>
+        <section id="page-ai" class="panel" hidden>
+          <div class="panelhead"><div class="section-index">07 / OPTIONAL AI</div><h2>Brainstorm the plan.</h2><p>AI suggestions are drafts; you choose whether to add them. Your manual workspace always works for free.</p></div>
+          <div class="ai-mode" role="group" aria-label="AI mode">
+            <button class="active" id="localTab" aria-pressed="true">On-device model <span>Private prompts</span></button><button id="cloudTab" aria-pressed="false">Bring your key <span>Free API router</span></button>
+          </div>
+          <div id="localPane" class="ai-pane">
+            <span class="pill green">ON-DEVICE · EXPERIMENTAL</span><h3>Download and run a small model.</h3>
+            <p>WebLLM runs text inference in compatible WebGPU browsers. The first load downloads model files and a runtime from public repositories; hundreds of MB or more and GPU memory may be needed. Your brief is not sent to an inference server. Keep this tab open and use Wi-Fi for first load.</p>
+            <label>Model<select id="model"><option value="SmolLM2-360M-Instruct-q4f32_1-MLC">SmolLM2 360M · lightweight</option><option value="SmolLM2-1.7B-Instruct-q4f32_1-MLC">SmolLM2 1.7B · better, more memory</option></select></label>
+            <div class="checkline"><input type="checkbox" id="downloadConsent"><label for="downloadConsent">I accept the model/runtime download and local device resource use.</label></div>
+            <div class="toolbar"><button id="modelLoad" class="primary">Download / load model</button><button id="modelUnload" class="secondary" disabled>Unload model</button></div>
+            <div class="progress" id="modelProgress"><span></span></div><p class="helper" id="modelStatus" role="status">Checking browser support...</p>
+            <button class="primary" id="localGenerate" disabled>Generate local suggestions</button>
+            <p class="helper">See <a href="https://webllm.mlc.ai/models/" target="_blank" rel="noopener noreferrer">supported models and hardware</a>. If loading fails, use the manual template or another supported device.</p>
+          </div>
+          <div id="cloudPane" class="ai-pane" hidden>
+            <span class="pill blue">OPTIONAL CLOUD · OWN ACCOUNT</span><h3>Use OpenRouter's free models router.</h3>
+            <p>Use a dedicated, small credit-limited OpenRouter API key. The key is used in memory only for this request, never saved in the project or sent to CINI FX. A browser key can still be exposed by unsafe browser extensions or scripts, so do not use an unrestricted or sensitive key. Revoke it if you no longer need it.</p>
+            <label>Your dedicated OpenRouter key<input id="apiKey" type="password" autocomplete="off" placeholder="sk-or-v1-..." maxlength="200"></label>
+            <p class="helper"><a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener noreferrer">Create or manage a limited key ↗</a> · <a href="https://openrouter.ai/openrouter/free" target="_blank" rel="noopener noreferrer">Free router details ↗</a></p>
+            <p class="helper">No paid model fallback is configured. Availability and limits are set by OpenRouter. Other provider keys are not accepted because they may require a secure backend.</p>
+            <div class="checkline"><input type="checkbox" id="cloudConsent"><label for="cloudConsent">I agree to send the project title, format, idea, target duration and aspect ratio to OpenRouter and its free-model provider. Do not include private information in my idea.</label></div>
+            <button class="primary" id="cloudGenerate">Generate via free API</button><button class="secondary" id="keyClear">Clear key</button>
+            <p class="helper" id="cloudStatus" role="status">No key or project data has been sent.</p>
+          </div>
+          <div class="ai-preview" id="aiPreview" hidden><h3>Review generated draft</h3><p id="aiSummary"></p><textarea id="aiRaw" rows="10" aria-label="AI draft" spellcheck="false"></textarea><div class="toolbar"><button id="applyAI" class="primary">Add valid shots to project</button><button id="discardAI" class="secondary">Discard</button></div><p class="helper" id="aiError" role="status"></p></div>
+        </section>
+      </div>
+    </div>
+  </section>
+  <footer><span>CINI FX / CREATIVE WORKSPACE</span><span>Keep your ideas yours. Save locally, export a backup.</span></footer>
+</main>
+<section id="printReport" aria-hidden="true"></section>
+<div class="toast" role="status" id="toast" hidden></div>
+</body></html>

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090e18"><meta name="description" content="Fix color, green screen and noisy audio directly on your device. CINI FX local media lab.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'none'; object-src 'none'">
+<title>Media Fix Lab · CINI FX</title>
+<link rel="stylesheet" href="media-fix-lab.css"><script defer src="media-fix-lab.js"></script>
+</head><body>
+<header class="top"><div class="top-inner"><a class="brand" href="index.html"><span class="brandmark">CINI<span>FX</span></span><span><b>CINI FX</b><small>CREATIVE WORKSPACE</small></span></a><nav aria-label="Site navigation"><a href="index.html">Home</a><a href="studio-suite.html">Studio</a></nav><span class="private"><i></i> Processing on device</span></div></header>
+<main>
+<section class="hero"><div class="hero-text"><div class="eyebrow"><b></b> WORKSPACE / 03 <span>MEDIA LAB</span></div><h1>Make it<br><em>look right.</em></h1><p>Rescue tricky frames, refine green-screen edges and clean up quiet audio noise. Compare the difference immediately, without uploading your footage.</p></div><div class="hero-art" aria-hidden="true"><div class="orbit o1"></div><div class="orbit o2"></div><div class="device-card"><div class="device-display"><div class="sky"></div><div class="sun"></div><div class="mountain m1"></div><div class="mountain m2"></div><div class="crossline"></div><div class="marker a"></div><div class="marker b"></div><span>COLOR SCIENCE</span></div><div class="device-footer"><i></i><i></i><i></i><span>BEFORE / AFTER</span></div></div><div class="hero-badge"><span></span> 100% LOCAL</div></div></section>
+<div class="notice"><span class="local-dot"></span><strong>No API key. No uploads.</strong><span>Your browser processes selected files in memory. Downloads are created on your device.</span></div>
+<section class="studio" aria-label="Media workspace">
+<div class="studio-nav"><div role="tablist" aria-label="Lab mode" class="tabs"><button class="tab active" role="tab" aria-selected="true" aria-controls="visualPanel" id="visualTab" data-mode="visual"><span>◉</span> Image & video</button><button class="tab" role="tab" aria-selected="false" aria-controls="audioPanel" id="audioTab" data-mode="audio"><span>▥</span> Audio cleanup</button></div><span class="micro">LOCAL PROCESSING ENGINE / V1</span></div>
+<div id="visualPanel" role="tabpanel" aria-labelledby="visualTab">
+<div class="workspace">
+<section class="viewer-wrap"><div class="panel-head"><div><div class="eyebrow">01 / PREVIEW</div><h2 id="visualName">Sample / City lights</h2><div id="visualInfo" class="dim" role="status">Ready</div></div><div class="button-group"><button id="visualImportBtn" class="button secondary">＋ Import media</button><input id="visualInput" type="file" accept="image/*,video/*" hidden><button id="sampleBtn" class="button secondary">Sample</button></div></div>
+<div class="visualizer" id="visualizer"><div class="canvas-frame" id="canvasFrame"><canvas id="beforeCanvas" aria-label="Original visual"></canvas><canvas id="afterCanvas" aria-label="Processed visual"></canvas><span class="compare-label before">ORIGINAL</span><span class="compare-label after">PROCESSED</span><div id="compareLine" class="compare-line"><span>‹ ›</span></div></div></div>
+<div class="compare-controls"><label for="compareSlider">Compare</label><input id="compareSlider" type="range" min="0" max="100" value="50" aria-label="Before and after split"><output id="compareValue">50%</output></div>
+<div id="videoControls" class="video-controls" hidden><button id="playVideo" class="button secondary">▶ Preview</button><input id="videoSeek" type="range" min="0" max="1" step="0.01" value="0" aria-label="Seek video frame"><span id="videoTime">0:00</span></div>
+<div class="viewer-footer"><span id="visualModeNote">Original procedural sample · full canvas export</span><button id="exportImage" class="button primary">↓ Export PNG</button></div>
+<video id="sourceVideo" playsinline muted preload="metadata" hidden></video>
+</section>
+<aside class="inspector"><div class="panel-head"><div><div class="eyebrow">02 / CONTROLS</div><h2>Visual tools</h2></div><button id="resetVisual" class="text-btn">Reset</button></div>
+<div class="problem-grid" aria-label="Visual presets"><button class="problem active" data-preset="custom">Manual</button><button class="problem" data-preset="dark">Dark exposure</button><button class="problem" data-preset="flat">Flat colors</button><button class="problem" data-preset="warm">Warm cast</button><button class="problem" data-preset="cool">Cool cast</button><button class="problem" data-preset="key">Green screen</button></div>
+<div class="control-group" id="gradeControls"><h3>Color correction</h3>
+<label class="field" for="exposure"><span>Exposure <small>EV</small></span><output id="exposureOut">0.00</output><input id="exposure" type="range" min="-2" max="2" step="0.05" value="0"></label>
+<label class="field" for="contrast"><span>Contrast</span><output id="contrastOut">0</output><input id="contrast" type="range" min="-65" max="85" step="1" value="0"></label>
+<label class="field" for="saturation"><span>Saturation</span><output id="saturationOut">0</output><input id="saturation" type="range" min="-100" max="100" step="1" value="0"></label>
+<label class="field" for="temperature"><span>Temperature</span><output id="temperatureOut">0</output><input id="temperature" type="range" min="-100" max="100" step="1" value="0"></label>
+</div>
+<div class="control-group"><h3>Chroma key <span class="mini-tag">ALPHA</span></h3><label class="toggle"><input id="keyEnabled" type="checkbox"><span>Enable color removal</span></label><label class="swatch-row" for="keyColor"><span>Key color</span><input id="keyColor" type="color" value="#00cb42"></label>
+<label class="field" for="tolerance"><span>Tolerance</span><output id="toleranceOut">42</output><input id="tolerance" type="range" min="0" max="120" value="42"></label>
+<label class="field" for="feather"><span>Edge softness</span><output id="featherOut">18</output><input id="feather" type="range" min="0" max="60" value="18"></label>
+<label class="field" for="despill"><span>Green spill reduction</span><output id="despillOut">50</output><input id="despill" type="range" min="0" max="100" value="50"></label>
+</div>
+<div class="tip" id="visualTip"><b>Editor’s note</b><p>Correct exposure first, then balance color and contrast. A little adjustment goes a long way.</p></div></aside></div>
+</div>
+<div id="audioPanel" role="tabpanel" aria-labelledby="audioTab" hidden><div class="workspace">
+<section class="viewer-wrap"><div class="panel-head"><div><div class="eyebrow">01 / WAVEFORM</div><h2 id="audioName">Noise gate sample</h2><div id="audioInfo" class="dim" role="status">Ready</div></div><div class="button-group"><button id="audioImportBtn" class="button secondary">＋ Import audio</button><input id="audioInput" type="file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac" hidden><button id="sampleAudio" class="button secondary">Sample</button></div></div>
+<div class="waveform-block"><div><span class="wave-label">ORIGINAL</span><canvas id="waveOriginal" width="900" height="160" aria-label="Original waveform"></canvas></div><div><span class="wave-label wave-processed">PROCESSED</span><canvas id="waveProcessed" width="900" height="160" aria-label="Processed waveform"></canvas></div></div>
+<div class="audio-metrics"><div><small>Original peak</small><b id="peakBefore">—</b></div><div><small>Processed peak</small><b id="peakAfter">—</b></div><div><small>Quiet sections reduced</small><b id="quietRatio">—</b></div></div>
+<div class="play-area"><button id="playOriginal" class="button secondary">▶ Original</button><button id="playProcessed" class="button primary">▶ Processed</button><button id="stopAudio" class="button secondary">■ Stop</button></div>
+<div class="viewer-footer"><span>Listen before exporting · maximum 120 seconds</span><button id="exportAudio" class="button primary">↓ Export WAV</button></div></section>
+<aside class="inspector"><div class="panel-head"><div><div class="eyebrow">02 / CONTROLS</div><h2>Audio tools</h2></div><button id="resetAudio" class="text-btn">Reset</button></div>
+<div class="control-group"><h3>Noise gate</h3><p class="dim">Reduce low-level sound between louder passages.</p>
+<label class="field" for="threshold"><span>Threshold <small>dBFS</small></span><output id="thresholdOut">-32</output><input id="threshold" type="range" min="-70" max="-10" value="-32"></label>
+<label class="field" for="reduction"><span>Quiet reduction <small>dB</small></span><output id="reductionOut">24</output><input id="reduction" type="range" min="0" max="60" value="24"></label>
+<label class="field" for="release"><span>Release <small>ms</small></span><output id="releaseOut">130</output><input id="release" type="range" min="20" max="500" value="130"></label>
+<h3>Output level</h3>
+<label class="field" for="gain"><span>Gain <small>dB</small></span><output id="gainOut">0</output><input id="gain" type="range" min="-12" max="12" step="0.5" value="0"></label>
+<label class="toggle"><input id="normalize" type="checkbox"><span>Normalize peaks to −1 dBFS</span></label>
+</div>
+<div class="tip"><b>Editor’s note</b><p>A gate helps quiet gaps; it cannot isolate speech or remove noise underneath speech. Raise threshold gently to avoid cutting soft words.</p></div></aside>
+</div></div></section>
+<section class="guide"><div class="guide-title"><div><div class="eyebrow">FIELD NOTES</div><h2>A better frame starts<br>with a good diagnosis.</h2></div><p>These are real, deterministic tools — not AI repair. Use the controls and your eyes or ears to judge the result.</p></div><div class="guide-grid"><article><div class="guide-icon">☀</div><span>COLOR / EXPOSURE</span><h3>Fix dark footage</h3><p>Raise exposure, watch highlights, then restore contrast. Avoid crushing shadow detail or clipping highlights.</p></article><article><div class="guide-icon green">◌</div><span>COMPOSITING</span><h3>Key a green screen</h3><p>Choose the screen color, raise tolerance, soften edges and reduce spill. Export a transparent PNG frame; no rotoscoping or video render.</p></article><article><div class="guide-icon amber">∿</div><span>SOUND</span><h3>Reduce quiet noise</h3><p>Use the gate to attenuate background noise in gaps. Continuous hum under speech requires more advanced processing.</p></article></div><p class="limits">Image formats and audio/video decoding depend on your browser. Images are capped at a 2,560-pixel long edge. Preview video is capped at a 960-pixel long edge; PNG exports a single preview frame, not an edited movie. Audio export is PCM 16-bit WAV, up to 120 seconds and two channels. No automatic stabilization, AI denoising, or background replacement is claimed.</p></section>
+</main><footer> <span><b>CINI FX</b> / MEDIA FIX LAB</span><span>CREATE · INSPIRE · NURTURE · INNOVATE</span><a href="index.html">Back to CINI FX ↗</a></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+</body></html>
