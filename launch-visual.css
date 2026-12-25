@@ -42,3 +42,16 @@ body.launch-edition .portal-navigation button,body.launch-edition .route-list>a,
  body.launch-edition .reel-copy{position:relative;z-index:7}
 }
 @media(prefers-reduced-motion:reduce){.launch-artwork,.lens-shine,.launch-spark{animation:none!important}.launch-scene,.launch-enter,.launch-spark,body.launch-edition .route-list>a{transition:none!important;transform:none}.launch-enter{transform:translate(-50%,-50%)}.launch-visual.is-launching .launch-scene{transform:none;opacity:1}}
+/* Keep the artwork's own aspect ratio so the edge mask does not expose a dark rectangle. */
+body.launch-edition .launch-artwork{width:100%;height:auto;max-height:100%;aspect-ratio:3/2;object-fit:contain;mask-image:radial-gradient(ellipse 65% 67% at 50% 49%,#000 58%,#000e 70%,transparent 100%)}
+@media(max-width:760px){
+ body.launch-edition .reel-center{grid-template-rows:auto auto;align-content:center;gap:8px}
+ body.launch-edition .reel-art{height:clamp(204px,38svh,320px);min-height:0}
+ body.launch-edition .launch-scene{inset:4% 0 7%}
+ body.launch-edition .launch-enter{top:68%}
+ body.launch-edition .launch-artwork{mask-image:radial-gradient(ellipse 68% 72% at 50% 50%,#000 60%,#000e 77%,transparent 100%)}
+}
+@media(max-width:760px) and (max-height:680px){
+ body.launch-edition .reel-art{height:clamp(170px,33svh,245px)}
+ body.launch-edition .reel-center{gap:3px}
+}
