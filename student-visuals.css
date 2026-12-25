@@ -1,0 +1,12 @@
+/* CINI FX: original editorial photography, same blue/graphite visual language. */
+body.reel-home .student-photo-frame{position:absolute;inset:5% 5% 7%;border-radius:18px;isolation:isolate;overflow:hidden;border:1px solid #aacfff32;background:#13253d;box-shadow:0 24px 56px #0008}
+.student-photo-frame img,.reel-home .student-editorial>img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;object-position:50% 44%;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.student-photo-frame::after,.reel-home .student-editorial::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#071321f5 0%,#0c1e36a8 26%,#0e1f3800 66%);pointer-events:none;z-index:1}
+.student-photo-caption,.student-editorial-caption{position:absolute;left:7%;bottom:8%;right:7%;z-index:2;display:flex;flex-direction:column;gap:8px;color:#f5f8ff;text-align:left}
+.student-photo-caption small,.student-editorial-caption small{font:700 11px/1.4 "CINI DM Sans",sans-serif;letter-spacing:.19em;color:#b8dbff}
+.student-photo-caption strong,.student-editorial-caption strong{font:750 clamp(24px,3.7vw,52px)/1.03 "CINI Space",sans-serif;letter-spacing:-.055em;color:#fff}
+.student-photo-caption span,.student-editorial-caption span{font:600 13px/1.5 "CINI DM Sans",sans-serif;color:#d0e4ff}
+body.reel-home .resource-feature .student-editorial{position:relative;isolation:isolate;overflow:hidden;display:block;min-height:340px;background:#0b1729!important;border:0;box-shadow:none}
+body.reel-home .resource-feature .student-editorial:hover>img,.student-photo-frame:hover img{transform:scale(1.045)}
+@media(max-width:760px){body.reel-home .student-photo-frame{inset:4% 4% 6%;border-radius:14px}.student-photo-caption strong,.student-editorial-caption strong{font-size:clamp(25px,7vw,42px)}body.reel-home .resource-feature .student-editorial{min-height:285px;aspect-ratio:1.16}.student-editorial-caption{bottom:7%}}
+@media(prefers-reduced-motion:reduce){.student-photo-frame img,.reel-home .student-editorial>img{transition:none}}
