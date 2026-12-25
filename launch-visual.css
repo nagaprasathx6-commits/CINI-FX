@@ -55,3 +55,14 @@ body.launch-edition .launch-artwork{width:100%;height:auto;max-height:100%;aspec
  body.launch-edition .reel-art{height:clamp(170px,33svh,245px)}
  body.launch-edition .reel-center{gap:3px}
 }
+/* Genuine WebGL scene. All lens/stage geometry exists in 3D; no generated image in the opening. */
+body.launch-edition .launch-scene{inset:5% 0 6%;display:block;will-change:auto}
+body.launch-edition .hero3d-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:3;cursor:grab;touch-action:pan-y;outline-offset:-3px}
+body.launch-edition .hero3d-canvas.dragging{cursor:grabbing}
+body.launch-edition .launch-orbit{opacity:.24;z-index:0}
+body.launch-edition .launch-visual .launch-enter{top:79%;z-index:6}
+body.launch-edition .launch-spark{z-index:5}
+body.launch-edition .launch-hud{z-index:7}
+body.launch-edition .launch-caption{z-index:7}
+body.launch-edition[data-hero-mode=title] .hero-mode-toggle[hidden]{display:none!important}
+@media(max-width:760px){body.launch-edition .launch-scene{inset:4% 0 5%}body.launch-edition .launch-visual .launch-enter{top:80%}}
