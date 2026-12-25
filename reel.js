@@ -295,6 +295,7 @@ function drawTitle(ctx,cx,cy,s,rot,pal,chapter,t,p,wire=0,labMode=false){
  ctx.globalAlpha=1;
 }
 function renderReel(now){
+ if(document.body.dataset.heroMode==="portal")return;
  const [w,h]=fit(canvas),ctx=canvas.getContext("2d",{alpha:true});if(!ctx)return;
  ctx.clearRect(0,0,w,h);
  const p=progress,chapter=Math.min(3,Math.floor(p*4)),pal=mixPalette(p),t=reduced?0:now*.00038,cx=w*.51,cy=h*.49,s=Math.min(w*.215,h*.278);
@@ -317,7 +318,7 @@ function setPlaying(x){playing=x;play.setAttribute("aria-pressed",String(x));pla
 function tick(now){raf=0;if(!visible&&!playing)return;if(playing){const p=clamp((now-playStarted)/12000);if(p>=1){jump(1);setPlaying(false);}else{setProgress(p);if(!reduced){const m=metrics();previewManual=true;window.scrollTo({top:m.start+p*m.travel,behavior:"instant"});requestAnimationFrame(()=>previewManual=false);}}}
  if(!reduced){pointer.x=lerp(pointer.x,pointerAim.x,.08);pointer.y=lerp(pointer.y,pointerAim.y,.08);}
  if(now-lastRender>30){const began=performance.now();renderReel(now);renderCost=renderCost*.9+(performance.now()-began)*.1;if(renderCost>38)qualityScale=Math.max(.65,qualityScale-.012);else if(renderCost<18)qualityScale=Math.min(1,qualityScale+.006);lastRender=now;}
- if(!raf&&((visible&&!reduced)||playing))raf=requestAnimationFrame(tick);
+ if(!raf&&((visible&&!reduced&&document.body.dataset.heroMode!=="portal")||playing))raf=requestAnimationFrame(tick);
 }
 function wake(){if(!raf&&(visible||playing))raf=requestAnimationFrame(tick);}
 play.onclick=()=>setPlaying(!playing);
@@ -336,12 +337,13 @@ resetView.onclick=e=>{e.stopPropagation();reset3D();};
 const finishes=[...document.querySelectorAll("[data-finish]")];
 finishes.forEach((button,i)=>button.addEventListener("click",e=>{e.stopPropagation();finishIndex=i;finishes.forEach((b,k)=>b.setAttribute("aria-pressed",String(k===i)));renderReel(performance.now());wake();}));
 
-art.addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;setPlaying(false);drag={id:e.pointerId,x:e.clientX,y:e.clientY};art.setPointerCapture(e.pointerId);art.classList.add("grabbing");});
+art.addEventListener("pointerdown",e=>{if(document.body.dataset.heroMode==="portal"||e.target.closest("button,a"))return;setPlaying(false);drag={id:e.pointerId,x:e.clientX,y:e.clientY};art.setPointerCapture(e.pointerId);art.classList.add("grabbing");});
 art.addEventListener("pointermove",e=>{if(!drag||e.pointerId!==drag.id)return;dragYaw+=(e.clientX-drag.x)*.009;dragPitch=clamp(dragPitch+(e.clientY-drag.y)*.007,-1.15,1.15);drag.x=e.clientX;drag.y=e.clientY;sticky.dataset.orbit=dragYaw.toFixed(3);if(reduced)renderReel(performance.now());wake();});
 function endDrag(){drag=null;art.classList.remove("grabbing");}art.addEventListener("pointerup",endDrag);art.addEventListener("pointercancel",endDrag);
-art.addEventListener("keydown",e=>{if(e.target!==art)return;if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Home"].includes(e.key)){e.preventDefault();if(e.key==="Home"){reset3D();return;}if(e.key==="ArrowLeft")dragYaw-=.18;if(e.key==="ArrowRight")dragYaw+=.18;if(e.key==="ArrowUp")dragPitch=clamp(dragPitch-.16,-1.15,1.15);if(e.key==="ArrowDown")dragPitch=clamp(dragPitch+.16,-1.15,1.15);sticky.dataset.orbit=dragYaw.toFixed(3);renderReel(performance.now());wake();}});
+art.addEventListener("keydown",e=>{if(document.body.dataset.heroMode==="portal"||e.target!==art)return;if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Home"].includes(e.key)){e.preventDefault();if(e.key==="Home"){reset3D();return;}if(e.key==="ArrowLeft")dragYaw-=.18;if(e.key==="ArrowRight")dragYaw+=.18;if(e.key==="ArrowUp")dragPitch=clamp(dragPitch-.16,-1.15,1.15);if(e.key==="ArrowDown")dragPitch=clamp(dragPitch+.16,-1.15,1.15);sticky.dataset.orbit=dragYaw.toFixed(3);renderReel(performance.now());wake();}});
 new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible)wake();else if(!playing){cancelAnimationFrame(raf);raf=0;}},{threshold:0}).observe(sticky);
 new ResizeObserver(()=>{renderReel(performance.now());}).observe(canvas);
+document.addEventListener("cini:hero-mode",()=>{renderReel(performance.now());wake();});
 setProgress(0);syncFromScroll();renderReel(performance.now());wake();
 
 if(lab&&labScrub&&labPlay){

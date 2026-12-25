@@ -1,0 +1,44 @@
+/* CINI FX: a new original cinematic opening, without replacing the original typography or palette. */
+body.launch-edition .reel-art{isolation:isolate;overflow:hidden}
+body.launch-edition[data-hero-mode="portal"] .reel-art{cursor:default;touch-action:pan-y}
+.launch-visual{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;isolation:isolate;perspective:1000px}
+.launch-glow{position:absolute;inset:3% 4%;background:radial-gradient(ellipse at 51% 57%,#325d9340 0%,#143d6d1a 38%,transparent 69%);pointer-events:none}
+.launch-scene{position:absolute;inset:3% 1% 9%;display:grid;place-items:center;transform-style:preserve-3d;transform:translate3d(var(--px,0px),var(--py,0px),0) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .35s cubic-bezier(.18,.8,.25,1);will-change:transform}
+.launch-artwork{width:100%;height:100%;max-height:100%;object-fit:contain;display:block;user-select:none;pointer-events:none;mask-image:radial-gradient(ellipse 68% 68% at 50% 48%,#000 55%,#000b 72%,transparent 100%);filter:drop-shadow(0 35px 36px #02070d66);animation:launch-float 7.5s ease-in-out infinite;will-change:transform}
+@keyframes launch-float{0%,100%{transform:translateY(0) scale(.985)}50%{transform:translateY(-9px) scale(1.012)}}
+.launch-orbit{position:absolute;pointer-events:none;border:1px solid #80c4ff26;border-radius:50%;width:75%;height:52%;top:24%;left:12.5%;transform:rotate(-24deg);box-shadow:0 0 16px #54acff0a;z-index:1}
+.launch-orbit-b{transform:rotate(27deg);width:86%;height:61%;left:7%;top:19%;opacity:.45}
+.launch-orbit-a:after{content:"";position:absolute;width:6px;height:6px;top:8%;left:22%;background:#b4ddff;box-shadow:0 0 10px #4cacff;border-radius:50%}
+.lens-shine{pointer-events:none;position:absolute;left:37%;top:28%;width:29%;height:42%;border-radius:50%;overflow:hidden;mix-blend-mode:screen;background:linear-gradient(120deg,transparent 33%,#c4efff00 41%,#c5ebff2c 50%,transparent 63%);background-size:280% 100%;animation:launch-shine 7s ease-in-out infinite;opacity:.7}
+@keyframes launch-shine{0%,35%{background-position:120% 50%}75%,100%{background-position:-150% 50%}}
+.launch-spark{position:absolute;left:var(--x);top:var(--y);width:34px;height:34px;border:0;padding:0;display:grid;place-items:center;background:transparent;color:#b5dfff;font-size:var(--size);cursor:pointer;z-index:4;text-shadow:0 0 16px #95caff,0 0 6px #54acff;animation:spark-float 5.1s ease-in-out infinite;animation-delay:var(--delay);transition:scale .2s,opacity .3s}
+.launch-spark:before{content:"";position:absolute;inset:5px;border-radius:50%;border:1px solid #8dccff53;opacity:.6}.launch-spark:hover,.launch-spark:focus-visible{scale:1.35}.launch-spark.collected{scale:.15;opacity:0;pointer-events:none}
+@keyframes spark-float{0%,100%{translate:0 0}50%{translate:1px -10px}}
+.launch-enter{position:absolute;z-index:5;left:50%;top:63%;transform:translate(-50%,-50%);white-space:nowrap;display:flex;align-items:center;gap:13px;padding:12px 18px 12px 12px;background:#081422e8;color:#fff;border:1px solid #83bdff83;border-radius:99px;box-shadow:0 10px 35px #0007,0 0 0 4px #b0dbff12;backdrop-filter:blur(10px);text-decoration:none;transition:transform .3s,background .3s,box-shadow .3s}
+.launch-enter:hover,.launch-enter:focus-visible{transform:translate(-50%,-50%) scale(1.045);background:#163a61;box-shadow:0 14px 45px #000a,0 0 0 5px #a4d0ff35}
+.launch-enter-dot{width:31px;height:31px;border-radius:50%;display:grid;place-items:center;color:#fff;background:#0084fa;font-size:11px;flex-shrink:0}
+.launch-enter span:nth-child(2){display:grid;gap:3px}.launch-enter strong{font:700 13px/1.1 "CINI DM Sans",sans-serif}.launch-enter small{font:600 8px/1.1 "CINI DM Sans",sans-serif;letter-spacing:.12em;color:#9bbeea}.launch-enter b{font-size:16px;color:#99ccff}
+.launch-hud,.launch-caption{position:absolute;z-index:5;display:flex;align-items:center;justify-content:space-between;left:5%;right:5%;color:#93a9c3;gap:12px;font-size:9px;font-weight:700;letter-spacing:.12em}
+.launch-hud{top:4%;right:34%;color:#a5c4e2;justify-content:flex-start}.launch-hud span{display:flex;align-items:center;gap:7px;white-space:nowrap}.launch-hud i{display:inline-block;background:#54acff;width:6px;height:6px;border-radius:50%;box-shadow:0 0 8px #54acff}
+.launch-hud button,.hero-mode-toggle{border:1px solid #395674;background:#091522cd;color:#c7dbef;border-radius:99px;padding:7px 10px;white-space:nowrap;font:600 10px/1.2 "CINI DM Sans",sans-serif;cursor:pointer;transition:background .2s,color .2s;letter-spacing:0}
+.launch-hud button:hover,.hero-mode-toggle:hover{background:#21415e;color:#fff}
+.launch-caption{bottom:3%;font-size:9px}.launch-caption span:first-child{color:#a4cfff}
+.hero-mode-toggle{position:absolute;right:3%;top:4%;z-index:8}
+body.launch-edition[data-hero-mode=portal] #reel-canvas,body.launch-edition[data-hero-mode=portal] #reset-view,body.launch-edition[data-hero-mode=portal] .finish-controls,body.launch-edition[data-hero-mode=portal] .reel-drag-hint{visibility:hidden;pointer-events:none}
+body.launch-edition[data-hero-mode=title] .launch-visual{display:none}
+body.launch-edition[data-hero-mode=title] .hero-mode-toggle{top:4%;right:17%;left:auto}
+body.launch-edition[data-hero-mode=title] .reel-art canvas{visibility:visible}
+.launch-visual.is-paused .launch-artwork,.launch-visual.is-paused .lens-shine,.launch-visual.is-paused .launch-spark{animation-play-state:paused}
+.launch-visual.is-launching .launch-scene{transform:scale(1.22);opacity:.3;transition:transform .55s cubic-bezier(.25,.65,.25,1),opacity .55s}
+.launch-visual.is-launching .launch-enter{opacity:0;pointer-events:none}
+body.launch-edition .portal-navigation button,body.launch-edition .route-list>a,body.launch-edition .quick-links>a{transition:transform .22s ease,background .22s ease,color .22s ease}
+@media(hover:hover){body.launch-edition .portal-navigation button:hover{transform:translateY(-2px)}body.launch-edition .route-list>a:hover{transform:translateX(5px)}body.launch-edition .quick-links>a:hover{transform:translateY(-2px)}}
+@media(min-width:761px){body.launch-edition .reel-art{inset:0 -4% 0 40%}}
+@media(max-width:760px){
+ body.launch-edition .reel-art{inset:0;min-height:185px}.launch-scene{inset:0 0 6%;transform:translate3d(0,0,0)}.launch-artwork{mask-image:radial-gradient(ellipse 71% 72% at 50% 50%,#000 60%,#000b 75%,transparent 100%)}
+ .launch-enter{top:66%;padding:7px 10px 7px 7px;gap:7px}.launch-enter-dot{width:21px;height:21px;font-size:9px}.launch-enter strong{font-size:10px}.launch-enter small{font-size:6px}.launch-enter b{font-size:11px}
+ .launch-caption{font-size:7px;bottom:2%;left:2%;right:2%}.launch-hud{top:2%;left:2%;font-size:7px;gap:5px;right:34%}.launch-hud button,.hero-mode-toggle{font-size:8px;padding:5px 7px}.hero-mode-toggle{top:2%;right:2%}.launch-hud span{gap:4px}.launch-hud i{width:4px;height:4px}.launch-spark{width:30px;height:30px;font-size:14px}
+ body.launch-edition[data-hero-mode=title] .hero-mode-toggle{right:24%;top:2%}
+ body.launch-edition .reel-copy{position:relative;z-index:7}
+}
+@media(prefers-reduced-motion:reduce){.launch-artwork,.lens-shine,.launch-spark{animation:none!important}.launch-scene,.launch-enter,.launch-spark,body.launch-edition .route-list>a{transition:none!important;transform:none}.launch-enter{transform:translate(-50%,-50%)}.launch-visual.is-launching .launch-scene{transform:none;opacity:1}}
