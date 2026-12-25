@@ -1,9 +1,10 @@
 import * as THREE from './cinifx-three.module.min.js';
-const canvas=document.getElementById('hero3d-canvas'), visual=document.getElementById('launch-visual');
+import { SoftwareRenderer } from './software-renderer.js';
+let canvas=document.getElementById('hero3d-canvas');const visual=document.getElementById('launch-visual');
 const css=document.body;
 if(canvas&&visual){
 try{
-const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'});
+let renderer,software=false;try{renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'});}catch(error){software=true;const alternate=canvas.cloneNode(false);canvas.replaceWith(alternate);canvas=alternate;renderer=new SoftwareRenderer(canvas);}
 renderer.setClearColor(0x07101c,0);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;
 const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(38,1,.1,50);
 const rig=new THREE.Group();scene.add(rig);
@@ -13,9 +14,9 @@ const lightBlue=new THREE.MeshBasicMaterial({color:0x60c5ff});const accent=new T
 const gentle=new THREE.MeshBasicMaterial({color:0x3769a3});
 function mesh(g,m,p,xyz=[0,0,0],rot=[0,0,0]){const o=new THREE.Mesh(g,m);o.position.set(...xyz);o.rotation.set(...rot);p.add(o);return o}
 function box(p,m,x,y,z,dx,dy,dz){return mesh(new THREE.BoxGeometry(dx,dy,dz),m,p,[x,y,z])}
-function cyl(p,m,x,y,z,r1,r2,h,n=32,axis='y'){let o=mesh(new THREE.CylinderGeometry(r1,r2,h,n),m,p,[x,y,z]);if(axis==='z')o.rotation.x=Math.PI/2;return o}
-function tor(p,m,x,y,z,r,t=.035,n=110){return mesh(new THREE.TorusGeometry(r,t,9,n),m,p,[x,y,z])}
-function ring(p,m,x,y,z,r,inner,depth,bevel=.035){const s=new THREE.Shape();s.absarc(0,0,r,0,Math.PI*2,false);const h=new THREE.Path();h.absarc(0,0,inner,0,Math.PI*2,true);s.holes.push(h);const g=new THREE.ExtrudeGeometry(s,{depth,bevelEnabled:true,bevelSize:bevel,bevelThickness:bevel,bevelSegments:3,curveSegments:64,steps:1});return mesh(g,m,p,[x,y,z-depth/2]);}
+function cyl(p,m,x,y,z,r1,r2,h,n=32,axis='y'){let o=mesh(new THREE.CylinderGeometry(r1,r2,h,software?Math.min(n,32):n),m,p,[x,y,z]);if(axis==='z')o.rotation.x=Math.PI/2;return o}
+function tor(p,m,x,y,z,r,t=.035,n=110){return mesh(new THREE.TorusGeometry(r,t,software?6:9,software?Math.min(n,55):n),m,p,[x,y,z])}
+function ring(p,m,x,y,z,r,inner,depth,bevel=.035){const s=new THREE.Shape();s.absarc(0,0,r,0,Math.PI*2,false);const h=new THREE.Path();h.absarc(0,0,inner,0,Math.PI*2,true);s.holes.push(h);const g=new THREE.ExtrudeGeometry(s,{depth,bevelEnabled:true,bevelSize:bevel,bevelThickness:bevel,bevelSegments:software?1:3,curveSegments:software?22:64,steps:1});return mesh(g,m,p,[x,y,z-depth/2]);}
 function bar(p,m,a,b,r=.045,n=12){let va=new THREE.Vector3(...a),vb=new THREE.Vector3(...b),dir=vb.clone().sub(va),mid=va.clone().add(vb).multiplyScalar(.5);let o=mesh(new THREE.CylinderGeometry(r,r,dir.length(),n),m,p,mid.toArray());o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());return o;}
 function plate(p,m,pos,w,h,d=.04,bevel=.045){const sh=new THREE.Shape(),x=-w/2,y=-h/2,r=Math.min(bevel,w/4,h/4);sh.moveTo(x+r,y);sh.lineTo(x+w-r,y);sh.quadraticCurveTo(x+w,y,x+w,y+r);sh.lineTo(x+w,y+h-r);sh.quadraticCurveTo(x+w,y+h,x+w-r,y+h);sh.lineTo(x+r,y+h);sh.quadraticCurveTo(x,y+h,x,y+h-r);sh.lineTo(x,y+r);sh.quadraticCurveTo(x,y,x+r,y);return mesh(new THREE.ExtrudeGeometry(sh,{depth:d,bevelEnabled:true,bevelSegments:2,bevelSize:.018,bevelThickness:.018,curveSegments:5}),m,p,pos);}
 function setInstanced(g,m,p,count,transform){const o=new THREE.InstancedMesh(g,m,count),dummy=new THREE.Object3D();for(let i=0;i<count;i++){dummy.position.set(0,0,0);dummy.rotation.set(0,0,0);dummy.scale.setScalar(1);transform(dummy,i,count);dummy.updateMatrix();o.setMatrixAt(i,dummy.matrix)}p.add(o);return o}
@@ -26,7 +27,7 @@ function label(p,x,y,z,w,h,t){return mesh(new THREE.PlaneGeometry(w,h),new THREE
 const envScene=new THREE.Scene();envScene.background=new THREE.Color(0x142339);
 const envPanel=(x,y,z,sx,sy,sz,color)=>mesh(new THREE.BoxGeometry(sx,sy,sz),new THREE.MeshBasicMaterial({color}),envScene,[x,y,z]);
 envPanel(0,5,0,7,.1,4,0xe5f4ff);envPanel(-5,1,2,.15,5,6,0xb8d9ff);envPanel(4,1,-2,.1,5,4,0x327dd1);envPanel(0,-4,1,6,.1,7,0x22374f);envPanel(1,1,6,4,2,.1,0x799dbe);
-const pmrem=new THREE.PMREMGenerator(renderer);scene.environment=pmrem.fromScene(envScene,.055).texture;pmrem.dispose();envScene.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose();}});
+if(!software){const pmrem=new THREE.PMREMGenerator(renderer);scene.environment=pmrem.fromScene(envScene,.055).texture;pmrem.dispose();}envScene.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose();}});
 scene.add(new THREE.HemisphereLight(0xd9edff,0x1b2943,2.0));const key=new THREE.DirectionalLight(0xe7f5ff,3.0);key.position.set(-4,7,6);scene.add(key);const rim=new THREE.DirectionalLight(0x5ba7ff,2.65);rim.position.set(6,3,-3);scene.add(rim);const fill=new THREE.DirectionalLight(0xb0cfff,1.0);fill.position.set(-3,0,-4);scene.add(fill);
 // Actual platform mesh, contact-shadow disc, inset rail geometry.
 const platform=group(rig,0,-2.18,0);
@@ -47,7 +48,7 @@ ring(barrel,steel,0,0,.03,2.04,1.60,.29,.04);
 ring(barrel,blue,0,0,.31,2.075,1.70,.23,.075);
 ring(barrel,dark,0,0,.49,1.76,1.56,.095,.02);
 tor(barrel,silver,0,0,.43,2.035,.042,144);tor(barrel,lightBlue,0,0,.50,1.821,.025,144);tor(barrel,steel,0,0,.56,1.68,.035,128);
-setInstanced(new THREE.BoxGeometry(.048,.12,.22),dark,barrel,104,(d,i,n)=>{let a=i/n*Math.PI*2;d.position.set(2.02*Math.cos(a),2.02*Math.sin(a),.02);d.rotation.z=a-Math.PI/2;});
+setInstanced(new THREE.BoxGeometry(.048,.12,.22),dark,barrel,software?56:104,(d,i,n)=>{let a=i/n*Math.PI*2;d.position.set(2.02*Math.cos(a),2.02*Math.sin(a),.02);d.rotation.z=a-Math.PI/2;});
 setInstanced(new THREE.CylinderGeometry(.038,.038,.035,8),silver,barrel,12,(d,i,n)=>{let a=i/n*Math.PI*2;d.position.set(1.92*Math.cos(a),1.92*Math.sin(a),.46);d.rotation.x=Math.PI/2;});
 setInstanced(new THREE.BoxGeometry(.016,.055,.016),white,barrel,40,(d,i,n)=>{let a=i/n*Math.PI*2;d.position.set(1.91*Math.cos(a),1.91*Math.sin(a),.51);d.rotation.z=a-Math.PI/2;});
 const lensUV=new THREE.ShaderMaterial({uniforms:{time:{value:0}},vertexShader:'varying vec2 vUv; void main(){vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',fragmentShader:`
@@ -67,10 +68,10 @@ function irisBlade(){const sh=new THREE.Shape();sh.moveTo(0.97,.15);sh.quadratic
 const bladeGeom=irisBlade();for(let i=0;i<8;i++){let b=mesh(bladeGeom,bladeMat,iris,[0,0,0]);b.rotation.z=i*Math.PI/4;}
 tor(barrel,steel,0,0,.23,1.62,.024,110);
 const glass=new THREE.MeshPhysicalMaterial({color:0x87b9ed,metalness:.10,roughness:.09,clearcoat:1,transparent:true,opacity:.11,depthWrite:false,envMapIntensity:1.6});
-const gl=mesh(new THREE.SphereGeometry(1.57,48,20),glass,barrel,[0,0,.18]);gl.scale.set(1,1,.08);gl.renderOrder=5;
+const gl=mesh(new THREE.SphereGeometry(1.57,software?24:48,software?12:20),glass,barrel,[0,0,.18]);gl.scale.set(1,1,.08);gl.renderOrder=5;
 // Tangible stage components. Film reel with holes and bevels, not a 2D sprite.
 const film=group(rig,-2.27,-1.47,.83);film.rotation.set(.05,.40,-.18);const R=.70;
-function reelFace(){let s=new THREE.Shape();s.absarc(0,0,R,0,Math.PI*2,false);let center=new THREE.Path();center.absarc(0,0,.13,0,Math.PI*2,true);s.holes.push(center);for(let i=0;i<5;i++){let h=new THREE.Path(),a=i*Math.PI*2/5;h.absarc(.42*Math.cos(a),.42*Math.sin(a),.175,0,Math.PI*2,true);s.holes.push(h);}return new THREE.ExtrudeGeometry(s,{depth:.055,bevelEnabled:true,bevelSize:.022,bevelThickness:.022,bevelSegments:3,curveSegments:40});}
+function reelFace(){let s=new THREE.Shape();s.absarc(0,0,R,0,Math.PI*2,false);let center=new THREE.Path();center.absarc(0,0,.13,0,Math.PI*2,true);s.holes.push(center);for(let i=0;i<5;i++){let h=new THREE.Path(),a=i*Math.PI*2/5;h.absarc(.42*Math.cos(a),.42*Math.sin(a),.175,0,Math.PI*2,true);s.holes.push(h);}return new THREE.ExtrudeGeometry(s,{depth:.055,bevelEnabled:true,bevelSize:.022,bevelThickness:.022,bevelSegments:software?1:3,curveSegments:software?12:40});}
 mesh(reelFace(),silver,film,[0,0,.12]);mesh(reelFace(),steel,film,[0,0,-.17]);cyl(film,dark,0,0,-.03,.58,.58,.23,64,'z');tor(film,blue,0,0,.2,.65,.027,90);cyl(film,silver,0,0,.205,.1,.1,.075,24,'z');
 // Folded cinema clapperboard at the right. Individual diagonal slate tiles.
 const clap=group(rig,2.12,-1.39,.92);clap.rotation.set(-.10,-.28,.12);plate(clap,dark,[0,0,0],1.20,.85,.09,.055);
@@ -94,7 +95,7 @@ const orbitDot=mesh(new THREE.SphereGeometry(.075,16,12),lightBlue,backOrbit,[2.
 // Custom real-time 3D interaction, no full-scene image. Limit device draw cost and sleep offscreen.
 let width=0,height=0,visible=true,paused=false,raf=0,last=0,elapsed=0,prev=0,frames=0;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-let yaw=-.10,pitch=.075,targetYaw=-.10,targetPitch=.075,drag=null,quality=Math.min(devicePixelRatio,1.4),cost=0,fr=0,dprChanged=false;
+let yaw=-.10,pitch=.075,targetYaw=-.10,targetPitch=.075,drag=null,quality=Math.min(devicePixelRatio,software?1:1.4),cost=0,fr=0,dprChanged=false;
 function resize(){const r=canvas.getBoundingClientRect();if(r.width<2||r.height<2)return false;const w=Math.round(r.width),h=Math.round(r.height);if(w===width&&h===height&&!dprChanged)return true;width=w;height=h;dprChanged=false;renderer.setPixelRatio(quality);renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=38;camera.position.set(0,1.05,10.6*Math.max(1,1.11/camera.aspect));camera.lookAt(0,-.2,0);camera.updateProjectionMatrix();return true;}
 function render(now=performance.now()){if(!resize()||css.dataset.heroMode!=='portal')return;const dt=Math.min(.05,last? (now-last)/1000:0);last=now; if(!paused&&!reduced.matches)elapsed+=dt;
 yaw+=(targetYaw-yaw)*.16;pitch+=(targetPitch-pitch)*.16;rig.rotation.y=yaw;rig.rotation.x=pitch;
@@ -102,8 +103,8 @@ barrel.rotation.y=-.15+Math.sin(elapsed*.47)*.055;barrel.rotation.x=.045;
 iris.rotation.z=elapsed*.055;innerGlow.rotation.z=elapsed*.15;lensUV.uniforms.time.value=elapsed;
 orbitDot.position.set(2.51*Math.cos(elapsed*.2),2.51*Math.sin(elapsed*.2),-.05);
 hinge.rotation.z=.40+.095*Math.sin(elapsed*.75);cameraRig.rotation.y=.48+.07*Math.sin(elapsed*.65);
-const start=performance.now();renderer.render(scene,camera);cost=cost*.93+(performance.now()-start)*.07;frames++;canvas.dataset.frames=String(frames);canvas.dataset.triangles=String(renderer.info.render.triangles);canvas.dataset.engine='webgl-real-3d';if(cost>22&&quality>.85&&frames%45===0){quality=Math.max(.85,quality-.15);dprChanged=true}}
-function tick(now){raf=0;if(!visible||css.dataset.heroMode!=='portal'||document.hidden)return;const active=!paused&&!reduced.matches;const moving=Math.abs(targetYaw-yaw)+Math.abs(targetPitch-pitch)>.001;if(now-prev>25||!active){render(now);prev=now}if(active||moving)raf=requestAnimationFrame(tick)}
+const start=performance.now();renderer.render(scene,camera);cost=cost*.93+(performance.now()-start)*.07;frames++;canvas.dataset.frames=String(frames);canvas.dataset.triangles=String(renderer.info.render.triangles);canvas.dataset.engine=software?'software-real-3d':'webgl-real-3d';if(cost>22&&quality>.85&&frames%45===0){quality=Math.max(.85,quality-.15);dprChanged=true}}
+function tick(now){raf=0;if(!visible||css.dataset.heroMode!=='portal'||document.hidden)return;const active=!paused&&!reduced.matches;const moving=Math.abs(targetYaw-yaw)+Math.abs(targetPitch-pitch)>.001;if(now-prev>(software?46:25)||!active){render(now);prev=now}if(active||moving)raf=requestAnimationFrame(tick)}
 function wake(){if(!raf&&visible&&css.dataset.heroMode==='portal'&&!document.hidden){raf=requestAnimationFrame(tick)}}
 canvas.tabIndex=0;canvas.setAttribute('aria-label','Live 3D lens, drag to rotate. Arrow keys rotate; Home resets.');
 canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);canvas.classList.add('dragging');wake()});
