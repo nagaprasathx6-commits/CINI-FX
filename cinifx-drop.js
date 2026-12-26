@@ -132,7 +132,7 @@ async function startPeer(forReceive,otherCode=''){
     busy=false;text('my-code',quickCode.match(/.{1,4}/g).join(' '));text('my-code-hint','Share only with the intended nearby device.');toggle('invite',true);say('Ready to receive. Open the invite on your other device.','waiting');$('start-receive').textContent='New code';syncButtons();clearTimeout(connectionTimer);
     try{await loadScript('cinifx-drop-qr.js');if(gen!==connectionGen)return;let q=qrcode(0,'M');q.addData(inviteUrl());q.make();$('qr').innerHTML=q.createSvgTag(3,2);}catch{if(gen===connectionGen)text('qr','Copy link');}
    }else{
-    const c=peer.connect('cinifxdrop-'+otherCode.toLowerCase(),{reliable:true,serialization:'none',label:'cinifx-drop-v1'});attachPeerConnection(c,gen);
+    try{const c=peer.connect('cinifxdrop-'+otherCode.toLowerCase(),{reliable:true,serialization:'raw',label:'cinifx-drop-v1'});attachPeerConnection(c,gen);}catch(e){if(gen===connectionGen)fail('Quick connect could not start. Try Offline codes.');}
    }
   });
   startConnectionTimer(gen);
