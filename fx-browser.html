@@ -1,25 +1,25 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101216"><title>FX Browser · CINI FX Window</title><link rel="icon" href="logo.jpg"><link rel="stylesheet" href="fx-browser-window.css?v=1"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101216"><title>FX Browser · CINI FX Window</title><link rel="icon" href="logo.jpg"><link rel="stylesheet" href="fx-browser-window.css?v=2"></head>
 <body>
 <div class="browser" aria-label="FX Browser workspace">
 <header class="windowbar"><div class="brand"><img src="logo.jpg" alt="CINI FX" width="32" height="32"><div><strong>FX Browser</strong><small>WORKSPACE · WEB</small></div></div><div class="window-actions"><button id="feedback" class="small" type="button" aria-label="Feedback settings" title="Feedback settings">♫</button><button id="downloads" class="small" type="button" title="Desktop and Android downloads">↓ <span>Apps</span></button></div></header>
 <nav class="tabrow" aria-label="Workspace tabs"><div id="tabs" role="tablist"></div><button id="add-tab" type="button" aria-label="New workspace tab">＋</button></nav>
 <div class="toolbar"><div class="nav-buttons"><button id="back" aria-label="Back" title="Back">←</button><button id="forward" aria-label="Forward" title="Forward">→</button><button id="reload" aria-label="Reload" title="Reload">↻</button><button id="home" aria-label="Tab home" title="Home">⌂</button></div><form id="address-form" class="address"><label for="address" class="sr">Search or type website address</label><span aria-hidden="true">◎</span><input id="address" placeholder="Search or type a URL" type="text" autocomplete="off" inputmode="url" spellcheck="false"><button type="submit" aria-label="Open address">→</button></form><button id="star" aria-label="Save address bookmark" title="Save bookmark">☆</button><button id="expand" aria-label="Open active page separately" title="Open separately">↗</button></div>
 <div class="quickbar"><button data-category="all">New tab</button><button data-tool="public-services.html">Public Services</button><button data-tool="../Pocket-Studio/">Work Studio</button><button data-tool="studio-suite.html">Studio</button><button data-tool="cinifx-drop.html">Drop</button><button data-tool="essentials.html">Essentials</button><button data-tool="../cinifx-student-offers/">Students</button></div>
-<div id="status" class="status" role="status" aria-live="polite">Local CINI FX workspace · outside websites open in your browser.</div>
+<div id="status" class="status" role="status" aria-live="polite">CINI FX workspace · compatible external websites open in preview tabs.</div>
 <main id="viewport" aria-label="Active browser tab">
 <section id="start" class="start">
-<div class="start-intro"><p class="eyebrow">CINI FX · ONE WORKSPACE</p><h1>Everything.<br><span>One window.</span></h1><p>Choose a tool, open another tab, or find the official public service you need.</p><div class="start-actions"><button class="primary" data-tool="public-services.html">Public Services →</button><button class="secondary" data-tool="fx-browser-downloads.html">Get the desktop app ↓</button></div></div>
+<div class="start-intro"><p class="eyebrow">CINI FX · ONE WORKSPACE</p><h1>Everything.<br><span>One window.</span></h1><p>Enter a website address, open a tool in a tab, or use the official public service guide you need.</p><div class="start-actions"><button class="primary" data-tool="public-services.html">Public Services →</button><button class="secondary" data-tool="fx-browser-downloads.html">Get the desktop app ↓</button></div></div>
 <div class="section-head"><h2>Workspace tools</h2><button id="show-tools" class="secondary">All 26 tools</button></div><div id="tool-grid" class="tool-grid"></div>
 <div class="section-head"><div><p class="eyebrow">OFFICIAL SERVICES / TAMIL NADU & INDIA</p><h2>Government & daily life</h2></div><button class="secondary lang" id="language" type="button" aria-pressed="false">தமிழ்</button></div>
 <p class="guide-note">Independent CINI FX guidance. Prepare here; actual applications, identity checks, OTP or payment happen only on verified official portals.</p>
 <label class="local-search"><span>⌕</span><input id="service-query" type="search" placeholder="Search 33 services: ration card, TNPSC, TNEB…" autocomplete="off"></label>
 <div id="service-filters" class="filterrow"></div><div id="service-grid" class="service-grid"></div><button id="show-services" class="secondary more" type="button">Show all services</button>
 <div class="section-head"><h2>Saved websites</h2><button id="clear-bookmarks" class="secondary" type="button">Clear</button></div><div id="bookmarks" class="bookmarks"></div>
-<p class="fine">FX Browser web workspace runs in your current browser. It does not replace Safari or the operating system. Up to six local tabs are retained until this page closes; save work before closing tabs. No browsing history is stored.</p>
+<p class="fine">FX Browser web workspace supports local tools and compatible external website previews. Some sites block embedding by design; use Open original site for sign-in, payments and full access. Up to six tabs are retained until this page closes. No browsing history is stored.</p>
 </section>
 <div id="frames" class="frames" hidden></div>
 </main>
 </div>
 <dialog id="feedback-dialog"><h2>Interaction feedback</h2><p id="feedback-info">Enable feedback only if you want it.</p><label><input type="checkbox" id="sound"> Soft click sound</label><label><input type="checkbox" id="touch"> Supported touch vibration</label><button class="primary" id="feedback-close">Done</button></dialog>
-<script src="public-services-data.js"></script><script src="fx-browser-window.js?v=1" defer></script></body></html>
+<script src="public-services-data.js"></script><script src="fx-browser-window.js?v=2" defer></script></body></html>
