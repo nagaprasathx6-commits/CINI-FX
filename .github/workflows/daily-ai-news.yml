@@ -28,6 +28,8 @@ jobs:
           mkdir -p dist
           shopt -s nullglob
           cp *.html *.css *.js *.svg *.webp *.jpg *.json dist/
+          # Include only the public SEO files, not technical archives or checksums.
+          cp robots.txt sitemap.xml dist/
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist
