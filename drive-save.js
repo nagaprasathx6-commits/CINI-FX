@@ -16,14 +16,17 @@
   function update() {
     const connected = !!valid();
     connect.disabled = !configured || connected || loading || authPending || busy;
-    connect.textContent = connected ? 'Connected to Google Drive' : loading ? 'Loading Google connection…' : authPending ? 'Waiting for Google…' : gisReady ? 'Choose Google account' : 'Connect to Google Drive';
+    connect.textContent = !configured ? 'Connection not available' : connected ? 'Connected to Google Drive' : loading ? 'Loading Google connection…' : authPending ? 'Waiting for Google…' : gisReady ? 'Choose Google account' : 'Connect to Google Drive';
     disconnect.hidden = !connected;
     disconnect.disabled = busy;
-    chooser.disabled = busy;
+    chooser.disabled = !configured || busy;
     confirm.disabled = busy || !file || !connected;
     upload.disabled = busy || !file || !connected || !confirm.checked;
     cancel.hidden = !busy;
+    if(parent!==window)parent.postMessage({type:'cinifx:lifecycle',version:1,busy,dirty:!!file,detail:busy?'Drive upload in progress. Wait for completion or cancel it.':file?'Selected file not uploaded.':''},location.origin);
   }
+  window.addEventListener('message',e=>{if(e.origin===location.origin&&e.source===parent&&e.data?.type==='cinifx:lifecycle-query'&&e.data.version===1)update()});
+  window.addEventListener('beforeunload',e=>{if(busy){e.preventDefault();e.returnValue=''}});
   function forget() {
     token = ''; expiry = 0; clearTimeout(timer); timer = null; confirm.checked = false;
     update();
@@ -164,5 +167,6 @@
     } finally { busy = false; ctrl = null; confirm.checked = false; update(); }
   });
   status('connectionStatus', configured ? 'Not connected. Google authorization loads only when you choose Connect.' : 'Google Drive connection is awaiting OAuth configuration. Manual upload below is available now.');
+  if(!configured){id('fileInfo').textContent='File selection is unavailable until direct Drive connection is configured.';id('uploadStatus').textContent='Use the official Google Drive upload option below.';id('manual-link').className='primary';id('availability').textContent='Manual upload available · direct connection not configured';}
   update();
 })();

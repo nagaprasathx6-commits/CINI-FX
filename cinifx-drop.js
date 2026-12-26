@@ -9,11 +9,29 @@ const fmt=n=>n<1024?n+' B':n<1024**2?(n/1024).toFixed(1)+' KiB':n<1024**3?(n/102
 const say=(s,kind='')=>{$('connection-info').textContent=s;$('status-pill').textContent=connected?'Connected':kind==='error'?'Connection problem':kind==='waiting'?'Pairing…':'Not connected';$('status-pill').className='state '+(connected?'connected':kind==='error'?'error':'');};
 const text=(id,s)=>{$(id).textContent=s;};
 const toggle=(id,on)=>{$(id).hidden=!on;};
-const safeName=s=>String(s||'unnamed').replace(/[\u0000-\u001f\u007f/\\]/g,'_').slice(0,180)||'unnamed';
+const safeName=s=>{const n=String(s||'unnamed').replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069/\\]/g,'_').slice(0,180).trim().replace(/\.+$/,'');return n||'unnamed';};
 const safeType=s=>typeof s==='string'&&/^[a-z0-9.+-]+\/[a-z0-9.+-]+$/i.test(s)&&s.length<100?s:'application/octet-stream';
 const code12=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),n=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n%32]).join('');
 const token=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
 const getBytes=arr=>arr.reduce((n,f)=>n+f.size,0);
+// Incremental CRC-32 detects incomplete or altered transfers without buffering a second file.
+// This is an accidental-corruption check, not a cryptographic signature.
+const crcTable=Uint32Array.from({length:256},(_,i)=>{for(let k=0;k<8;k++)i=(i&1)?(0xedb88320^(i>>>1)):(i>>>1);return i>>>0;});
+function crcUpdate(crc,buffer){const bytes=new Uint8Array(buffer);for(let i=0;i<bytes.length;i++)crc=(crc>>>8)^crcTable[(crc^bytes[i])&255];return crc>>>0;}
+const crcHex=crc=>((crc^0xffffffff)>>>0).toString(16).padStart(8,'0');
+let lifecycleKey='', unloadGuard=false;
+function lifecycle(){
+ const transferring=!!(tx||rx||pending), pairing=!!(busy||(!connected&&(peer||pc||camera))), dirty=!!(queue.length||inbox.length);
+ const detail=transferring?'File transfer or approval is active.':pairing?'Pairing is in progress.':inbox.length?'Received files are held in this tab. Save each before leaving.':queue.length?'Selected files will be lost if this page closes.':'';
+ return {type:'cinifx:lifecycle',version:1,busy:transferring||pairing,dirty,detail};
+}
+function beforeUnload(e){if(lifecycle().busy||lifecycle().dirty){e.preventDefault();e.returnValue='';}}
+function publishLifecycle(force=false){
+ const state=lifecycle(), key=JSON.stringify(state), guard=state.busy||state.dirty;
+ if(guard!==unloadGuard){unloadGuard=guard;window[guard?'addEventListener':'removeEventListener']('beforeunload',beforeUnload);}
+ if(force||key!==lifecycleKey){lifecycleKey=key;if(window.parent!==window)window.parent.postMessage(state,location.origin);}
+}
+window.addEventListener('message',e=>{if(window.parent!==window&&e.origin===location.origin&&e.source===window.parent&&e.data?.type==='cinifx:lifecycle-query'&&e.data.version===1)publishLifecycle(true);});
 const active=()=>dc&&dc.readyState==='open';
 const isCode=s=>/^[A-HJ-NP-Z2-9]{12}$/.test(s);
 const cleanCode=s=>String(s||'').toUpperCase().replace(/[^A-Z2-9]/g,'');
@@ -26,6 +44,7 @@ function syncButtons(){
  $('send').disabled=!connected||!queue.length||working;
  $('clear-queue').disabled=!queue.length||working;
  $('files').disabled=working;
+ $('choose-files').disabled=working;
  $('start-receive').disabled=busy||connected;
  $('connect').disabled=busy||connected;
  $('make-offer').disabled=busy||connected;
@@ -34,6 +53,8 @@ function syncButtons(){
  $('quick-mode').disabled=working||connected;
  $('manual-mode').disabled=working||connected;
  $('clear-received').disabled=!inbox.length||working;
+ toggle('cancel-pairing',!connected&&!!(busy||peer||pc||camera));
+ publishLifecycle();
 }
 function fileRow(f,action,caption){
  const row=document.createElement('div');row.className='file-row';
@@ -51,7 +72,7 @@ function renderQueue(){
 function renderInbox(){
  const dst=$('inbox');dst.replaceChildren();dst.className=inbox.length?'file-list':'empty';
  if(!inbox.length){let p=document.createElement('p');p.textContent='Files will appear here once you accept a transfer.';dst.append(p);}
- for(const f of inbox){let a=document.createElement('a');a.className='button secondary';a.textContent='Save file ↓';a.setAttribute('aria-label','Save '+f.name);a.href=f.url;a.download=f.name;dst.append(fileRow(f,a,'Received'));}
+ for(const f of inbox){let a=document.createElement('a');a.className='button secondary';a.textContent='Save file ↓';a.setAttribute('aria-label','Save '+f.name);a.href=f.url;a.download=f.name;a.rel='noopener noreferrer';dst.append(fileRow(f,a,f.verified?'Checksum verified':'Size verified · older sender'));}
  syncButtons();
 }
 function addFiles(list){
@@ -88,7 +109,7 @@ function disconnect(message='Disconnected. Reconnect when ready.'){
  connectionGen++;clearTimeout(connectionTimer);clearTransferTimers();
  const old=dc, oldPeer=peer, oldPc=pc;dc=pc=peer=peerConn=null;connected=false;busy=false;
  if(tx||rx||pending){text('transfer-status',message);text('speed','');toggle('cancel-transfer',false);}
- tx=rx=pending=null;toggle('incoming',false);toggle('paired',false);toggle('invite',false);text('my-code','— — —');text('my-code-hint','Start receiving to create a private code.');quickCode='';role='';$('start-receive').textContent='Receive';
+ tx=rx=pending=null;toggle('incoming',false);toggle('paired',false);toggle('invite',false);text('my-code','— — —');text('my-code-hint','Start receiving to create a private code.');quickCode='';role='';$('manual-out').value='';$('start-receive').textContent='Receive';
  try{old?.close();}catch{}try{oldPc?.close();}catch{}try{oldPeer?.destroy();}catch{}
  renderQueue();syncButtons();say(message);
 }
@@ -194,8 +215,9 @@ function onMessage(data){
  if(typeof data!=='string'){
   if(!rx||!rx.current||!(data instanceof ArrayBuffer))throw Error('Unexpected file data.');
   const f=rx.current, remaining=f.meta.size-f.bytes;
-  if(data.byteLength<1||data.byteLength>remaining||data.byteLength>CHUNK)throw Error('File length mismatch.');
-  f.parts.push(data);f.bytes+=data.byteLength;rx.done+=data.byteLength;setInactivity();
+  if(data.byteLength<1||data.byteLength>remaining||data.byteLength>CHUNK||(data.byteLength<1024&&data.byteLength!==remaining))throw Error('File length mismatch.');
+  // Compact bounded pieces to avoid hundreds of thousands of live ArrayBuffer wrappers.
+  f.crc=crcUpdate(f.crc,data);f.parts.push(data);if(f.parts.length>=64){f.blocks.push(new Blob(f.parts));f.parts=[];}f.bytes+=data.byteLength;rx.done+=data.byteLength;setInactivity();
   progress('RECEIVING',f.meta.name,rx.total,rx.done,'File '+(rx.index+1)+' of '+rx.files.length);return;
  }
  if(data.length>65536)throw Error('Control message too large.');
@@ -213,12 +235,14 @@ function onMessage(data){
  case 'decline':if(tx&&m.id===tx.id){clearTransferTimers();tx=null;toggle('cancel-transfer',false);text('transfer-status','Transfer declined: '+String(m.reason||'Not accepted').slice(0,100));text('speed','');syncButtons();renderQueue();}break;
  case 'start':{
   if(!rx||rx.id!==m.id||rx.current||m.index!==rx.index||rx.index>=rx.files.length)throw Error('Invalid file start.');
-  rx.current={meta:rx.files[rx.index],parts:[],bytes:0};setInactivity();break;
+  rx.current={meta:rx.files[rx.index],parts:[],blocks:[],bytes:0,crc:0xffffffff};setInactivity();break;
  }
  case 'end':{
   if(!rx||rx.id!==m.id||m.index!==rx.index||!rx.current||rx.current.bytes!==rx.current.meta.size)throw Error('Incomplete file.');
-  let f=rx.current,blob=new Blob(f.parts,{type:f.meta.type});if(blob.size!==f.meta.size)throw Error('File verification failed.');
-  inbox.push({...f.meta,url:URL.createObjectURL(blob)});rx.current=null;rx.index++;renderInbox();setInactivity();break;
+  let f=rx.current;const verified=m.crc32!==undefined;if(verified&&(typeof m.crc32!=='string'||m.crc32!==crcHex(f.crc)))throw Error('File checksum mismatch. Try sending again.');
+  // Treat all inbound content as downloads, never executable same-origin HTML/SVG.
+  const blob=new Blob([...f.blocks,...f.parts],{type:'application/octet-stream'});if(blob.size!==f.meta.size)throw Error('File verification failed.');
+  inbox.push({...f.meta,verified,url:URL.createObjectURL(blob)});rx.current=null;rx.index++;renderInbox();setInactivity();break;
  }
  case 'finish':{
   if(!rx||rx.id!==m.id||rx.index!==rx.files.length||rx.done!==rx.total||rx.current)throw Error('Incomplete transfer.');
@@ -228,7 +252,7 @@ function onMessage(data){
   if(!tx||tx.id!==m.id||tx.state!=='waiting'||m.total!==tx.total)throw Error('Unmatched transfer receipt.');
   let current=tx;tx=null;clearTransferTimers();completeProgress('SENT','Transfer complete',current.total,'Receiver confirmed '+current.files.length+' file(s).');queue=[];renderQueue();syncButtons();break;
  }
- case 'cancel': fail('Transfer cancelled by the other device.');break;
+ case 'cancel': if((tx||rx||pending)&&(!m.id||m.id===(tx||rx||pending).id))fail('Transfer cancelled by the other device.');break;
  default:throw Error('Unsupported transfer message.');
  }
 }
@@ -245,17 +269,17 @@ async function waitBuffer(current){
  while(dc&&dc.bufferedAmount>HIGH){if(tx!==current||!active())throw Error('Transfer cancelled.');if(performance.now()>expiry)throw Error('Network stalled. Try a closer connection.');await sleep(12);}
 }
 async function runSend(current){
- let done=0;const limit=(pc||peerConn?.peerConnection)?.sctp?.maxMessageSize;const chunkSize=limit&&limit<CHUNK?Math.max(1024,limit-64):CHUNK;
+ let done=0;const limit=(pc||peerConn?.peerConnection)?.sctp?.maxMessageSize;if(Number.isFinite(limit)&&limit>0&&limit<1024)throw Error('This peer channel cannot transfer files safely.');const chunkSize=limit&&limit<CHUNK?Math.floor(limit):CHUNK;
  for(let i=0;i<current.files.length;i++){
   if(tx!==current||!active())return;
-  const f=current.files[i];sendControl({t:'start',id:current.id,index:i});
+  const f=current.files[i];let crc=0xffffffff;sendControl({t:'start',id:current.id,index:i});
   for(let off=0;off<f.size;off+=chunkSize){
    await waitBuffer(current);if(tx!==current||!active())return;
    let bytes=await f.slice(off,off+chunkSize).arrayBuffer();if(tx!==current||!active())return;
-   dc.send(bytes);done+=bytes.byteLength;setInactivity();
+   crc=crcUpdate(crc,bytes);dc.send(bytes);done+=bytes.byteLength;setInactivity();
    progress('SENDING',safeName(f.name),current.total,done,'File '+(i+1)+' of '+current.files.length);
   }
-  if(tx!==current||!active())return;sendControl({t:'end',id:current.id,index:i});
+  if(tx!==current||!active())return;sendControl({t:'end',id:current.id,index:i,crc32:crcHex(crc)});
  }
  if(tx!==current||!active())return;current.state='waiting';sendControl({t:'finish',id:current.id});progress('SENDING','Waiting for receiver confirmation',current.total,done,'Bytes queued',true);setInactivity();
 }
@@ -272,7 +296,7 @@ async function showManualQR(code,gen){
  try {await loadScript('cinifx-drop-qr.js');if(gen!==connectionGen)return;text('manual-qr-note','Scan this QR with Drop on the other device.');let q=qrcode(0,'L');q.addData(code);q.make();$('manual-qr').innerHTML=q.createSvgTag(3,4);toggle('manual-qr',true);toggle('manual-qr-note',true);}catch{toggle('manual-qr',false);text('manual-qr-note','Code is too long to scan. Copy or share the text instead.');toggle('manual-qr-note',true);}
 }
 function stopScanner(){
- scanGen++;clearTimeout(scanTimer);scanTimer=null;try{camera?.getTracks().forEach(t=>t.stop());}catch{}camera=null;let v=$('scanner-video');if(v){v.srcObject=null;}toggle('scanner-panel',false);$('scan-manual').disabled=false;
+ scanGen++;clearTimeout(scanTimer);scanTimer=null;try{camera?.getTracks().forEach(t=>t.stop());}catch{}camera=null;let v=$('scanner-video');if(v){v.srcObject=null;}toggle('scanner-panel',false);$('scan-manual').disabled=false;toggle('cancel-pairing',!connected&&!!(busy||peer||pc));publishLifecycle();
 }
 async function startScanner(){
  if(!navigator.mediaDevices?.getUserMedia){say('Camera access is not available. Paste the pairing code instead.','error');return;}
@@ -280,7 +304,7 @@ async function startScanner(){
  try{
   await loadScript('cinifx-drop-scanner.js');if(gen!==scanGen)return;
   let stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:640},height:{ideal:640}},audio:false});
-  if(gen!==scanGen){stream.getTracks().forEach(t=>t.stop());return;}camera=stream;
+  if(gen!==scanGen){stream.getTracks().forEach(t=>t.stop());return;}camera=stream;syncButtons();
   let v=$('scanner-video');v.srcObject=stream;await v.play();let canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
   const frame=()=>{
    if(gen!==scanGen)return;
@@ -300,17 +324,20 @@ function selectMode(m){
 }
 $('quick-mode').onclick=()=>selectMode('quick');$('manual-mode').onclick=()=>selectMode('manual');
 $('start-receive').onclick=()=>startPeer(true);$('connect').onclick=()=>{let c=cleanCode($('peer-code').value);if(!isCode(c)){say('Enter the 12-character code shown on the receiving device.','error');return;}if(c===quickCode){say('Use the other device’s code.','error');return;}startPeer(false,c);};
-$('disconnect').onclick=()=>disconnect();
+$('disconnect').onclick=()=>{if((tx||rx||pending)&&!confirm('Disconnect and stop the current transfer? Completed files will remain in the inbox.'))return;disconnect();};
+$('cancel-pairing').onclick=()=>disconnect('Pairing cancelled. Start again when ready.');
 $('copy-link').onclick=()=>copy(inviteUrl());
 $('share-link').onclick=async()=>{if(navigator.share){try{await navigator.share({title:'CINI FX Drop pairing',url:inviteUrl()});}catch(e){if(e.name!=='AbortError')copy(inviteUrl());}}else copy(inviteUrl());};
 $('scan-manual').onclick=startScanner;$('stop-scan').onclick=stopScanner;$('make-offer').onclick=manualOffer;$('make-answer').onclick=manualAnswer;$('finish-answer').onclick=manualFinish;$('copy-manual').onclick=()=>copy($('manual-out').value);
+$('choose-files').onclick=()=>$('files').click();
 $('files').onchange=e=>{addFiles(e.target.files);e.target.value='';};
 const zone=$('dropzone');zone.addEventListener('dragover',e=>{e.preventDefault();zone.classList.add('drag');});zone.addEventListener('dragleave',()=>zone.classList.remove('drag'));zone.addEventListener('drop',e=>{e.preventDefault();zone.classList.remove('drag');addFiles(e.dataTransfer.files);});
 $('clear-queue').onclick=()=>{queue=[];renderQueue();};$('send').onclick=()=>{try{offerFiles();}catch(e){fail(e.message);}};
 $('accept').onclick=()=>{try{acceptIncoming();}catch(e){fail(e.message);}};$('reject').onclick=declineIncoming;
-$('cancel-transfer').onclick=()=>{try{if(active())sendControl({t:'cancel'});}catch{}disconnect('Transfer cancelled. Reconnect to start again.');};
-$('clear-received').onclick=()=>{if(!inbox.length)return;inbox.forEach(f=>URL.revokeObjectURL(f.url));inbox=[];renderInbox();};
-window.addEventListener('pagehide',()=>{stopScanner();try{peer?.destroy();pc?.close();}catch{};inbox.forEach(f=>URL.revokeObjectURL(f.url));});
+$('cancel-transfer').onclick=()=>{try{if(active())sendControl({t:'cancel',id:(tx||rx||pending)?.id});}catch{}disconnect('Transfer cancelled. Completed files remain in the inbox; reconnect to start again.');};
+$('clear-received').onclick=()=>{if(!inbox.length||!confirm('Clear received files? Save each file to your device first. This cannot be undone.'))return;inbox.forEach(f=>URL.revokeObjectURL(f.url));inbox=[];renderInbox();};
+window.addEventListener('pagehide',e=>{if(e.persisted){disconnect('Page was restored; reconnect to resume.');return;}stopScanner();try{peer?.destroy();pc?.close();}catch{};inbox.forEach(f=>URL.revokeObjectURL(f.url));});
+window.addEventListener('pageshow',e=>{if(e.persisted){renderQueue();renderInbox();publishLifecycle(true);}});
 let hash=new URLSearchParams(location.hash.slice(1)), hint=cleanCode(hash.get('pair')||'');if(isCode(hint)){$('peer-code').value=hint;say('Invitation ready. Tap Connect to pair with the receiver.','waiting');}
 if(!window.RTCPeerConnection){say('WebRTC is unavailable. Open this tool in a modern browser.','error');}
 renderQueue();renderInbox();syncButtons();

@@ -1,8 +1,8 @@
 (() => {
  "use strict";
  const KEY="cinifx-feedback-v2", OLD="cinifx-touch-feedback-v1";
- const button=document.getElementById("feedback-toggle"), panel=document.getElementById("feedback-panel"), frame=document.getElementById("workspace");
- if(!button||!panel||!frame)return;
+ const button=document.getElementById("feedback-toggle"), panel=document.getElementById("feedback-panel");
+ if(!button||!panel)return;
  const sound=document.getElementById("feedback-sound"),touch=document.getElementById("feedback-touch"), status=document.getElementById("feedback-status"), demo=document.getElementById("feedback-demo"), close=document.getElementById("feedback-close");
  let prefs={sound:false,touch:false},persist=true,last=0;
  try{const old=localStorage.getItem(KEY);if(old){const p=JSON.parse(old);prefs={sound:p.sound===true,touch:p.touch===true}}else prefs.touch=localStorage.getItem(OLD)==="on"}catch{persist=false}
@@ -59,7 +59,7 @@
  touch.addEventListener("change",e=>{prefs.touch=touch.checked;save();update();if(prefs.touch)feedback(document,e,true)});
  demo.addEventListener("click",e=>{feedback(document,e,true);status.textContent=(!prefs.sound&&!prefs.touch?"Enable sound or touch first.":"Feedback requested. Browser/device settings may affect whether you hear or feel it.")});
  window.addEventListener("storage",e=>{if(e.key===KEY)try{const p=JSON.parse(e.newValue||"{}");prefs={sound:p.sound===true,touch:p.touch===true};update()}catch{}});
- bind(document);frame.addEventListener("load",()=>{try{bind(frame.contentDocument)}catch{}});
- try{bind(frame.contentDocument)}catch{}
+ bind(document);function bindFrame(frame){if(!frame)return;frame.addEventListener("load",()=>{try{bind(frame.contentDocument)}catch{}});try{bind(frame.contentDocument)}catch{}}
+ document.querySelectorAll(".workspace-frame").forEach(bindFrame);window.addEventListener("cinifx-frame-created",e=>bindFrame(e.detail?.frame));
  update();
 })();

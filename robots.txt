@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://nagaprasathx6-commits.github.io/CINI-FX/sitemap.xml

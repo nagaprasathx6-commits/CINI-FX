@@ -7,13 +7,13 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com; style-src 'self' https://accounts.google.com; connect-src 'self' https://accounts.google.com https://www.googleapis.com; frame-src https://accounts.google.com; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>CINI FX — Drive Save</title>
-<link rel="stylesheet" href="drive-save.css">
-<script defer src="drive-save.js"></script>
+<link rel="stylesheet" href="drive-save.css?v=elevate1">
+<script defer src="drive-save.js?v=elevate1"></script>
 </head>
 <body>
-<header><a class="brand" href="index.html" aria-label="CINI FX Home"><span class="fx">FX</span><span>CINI FX<small>CREATOR TOOLKIT</small></span></a><span class="pill"><span class="dot"></span>Optional cloud save</span></header>
+<header><a class="brand" href="index.html" aria-label="CINI FX Home"><img class="fx-logo" src="logo.jpg" width="36" height="36" alt=""><span>CINI FX<small>CREATOR TOOLKIT</small></span></a><span class="pill"><span class="dot"></span><span id="availability">Optional cloud save</span></span></header>
 <main>
- <section class="intro"><div class="eyebrow">YOUR FILES. YOUR ACCOUNT.</div><h1>Save to<br><span>Google Drive.</span></h1><p>Keep a copy of your work in your own Drive. Connecting is optional; the rest of CINI FX works without an account.</p><div class="chips"><span>✓ No CINI FX account</span><span>✓ No private server storage</span><span>✓ Only selected files</span></div></section>
+ <section class="intro"><div class="eyebrow">YOUR FILES. YOUR ACCOUNT.</div><h1>Save to<br><span>Google Drive.</span></h1><p>Keep a copy of your work in your own Drive. Connecting is optional; the rest of CINI FX works without an account.</p><div class="chips"><span>✓ No CINI FX account</span><span>✓ No private server storage</span><span>✓ Only manually selected files</span></div></section>
  <div class="grid">
    <section class="card"><div class="step">01 · CONNECTION</div><h2>Choose your Google account.</h2><p>Google opens its own account picker and consent screen. CINI FX never receives your password. Permission is limited to files created or opened with this app; we don't browse your Drive.</p>
     <div id="connectionStatus" class="status" role="status"></div>
@@ -28,7 +28,7 @@
     <progress id="progress" value="0" max="100" hidden></progress><div class="status" id="uploadStatus" role="status" aria-live="polite">Waiting for a file and connection.</div>
    </section>
  </div>
- <section class="fallback"><div><div class="step">ALWAYS AVAILABLE</div><h2>Prefer to upload manually?</h2><p>Download or export your work in the original CINI FX tools, open Google Drive yourself and choose <strong>New → File upload</strong>. This needs no CINI FX sign-in or setup.</p></div><a class="secondary" href="https://drive.google.com/" target="_blank" rel="noopener noreferrer">Open official Google Drive ↗</a></section>
+ <section class="fallback"><div><div class="step">ALWAYS AVAILABLE</div><h2>Prefer to upload manually?</h2><p>Download or export your work in the original CINI FX tools, open Google Drive yourself and choose <strong>New → File upload</strong>. This needs no CINI FX sign-in or setup.</p></div><a class="secondary" id="manual-link" data-official-external="true" href="https://drive.google.com/" target="_blank" rel="noopener noreferrer">Open official Google Drive ↗</a></section>
  <footer>Direct, user-approved file transfers only. No hidden synchronization, file indexing or account analytics. Google Drive storage quotas and terms apply. <a href="index.html">Back to CINI FX</a></footer>
 </main>
 </body>

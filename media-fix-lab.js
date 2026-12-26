@@ -30,6 +30,7 @@
   const video = $('sourceVideo');
   let sourceImage = null, processedAvailable = false, importSerial=0, visualUrl='', videoMode=false, imageName='sample-city', renderPending=false, videoAnimation=0, lastVideoFrameTime=-1;
   let selectedPreset = 'custom';
+  let visualBusy=false,audioBusy=false,hasImportedAudio=false;const life=CiniStudioLifecycle(()=>({busy:visualBusy||audioBusy,dirty:!!visualUrl||hasImportedAudio,detail:"Media Fix Lab changes are session-only; export processed media before closing."}),visible=>{if(!visible){video.pause();stopAudio()}});
   let originalAudio=null, processedAudio=null, audioRenderTimer=0, audioCtx=null, audioSource=null, audioImportSerial=0, toastTimer=0;
   const visualControls = ['exposure','contrast','saturation','temperature','tolerance','feather','despill'];
   const audioControls = ['threshold','reduction','release','gain'];
@@ -158,7 +159,7 @@
     ctx.font='bold 25px sans-serif';ctx.fillStyle='#dbebfa';ctx.fillText('CINI',303,383);ctx.restore();
   }
   function loadSample(kind='city') {
-    ++importSerial;stopVisual();
+    ++importSerial;stopVisual();life.update();
     const canvas=document.createElement('canvas');canvas.width=960;canvas.height=540;
     if(kind==='key')drawKey(canvas);else drawCity(canvas);
     sourceImage=canvas;resizeVisual(canvas.width,canvas.height,2560);paintSource(canvas);
@@ -191,17 +192,18 @@
     videoAnimation=requestAnimationFrame(videoLoop);
   }
   async function importVisual(file) {
-    if(!file)return;
+    if(!file||visualBusy)return;
     const serial=++importSerial, isVideo=file.type.startsWith('video/')||/\.(mp4|webm|mov|mkv|m4v)$/i.test(file.name);
     if(file.size>(isVideo?250:100)*1024*1024){toast('This file exceeds the browser import limit.',true);return;}
-    const url=URL.createObjectURL(file);
+    visualBusy=true;life.update();try{if(visualUrl){if(!confirm("Replace current visual? Export your processed frame first if needed."))return;await CiniStudioProbeVisual(file,isVideo)}}catch(error){toast("Existing source kept: "+error.message,true);return}finally{visualBusy=false;life.update()}
+    visualBusy=true;life.update();const url=URL.createObjectURL(file);
     stopVisual();
     visualUrl=url;imageName=titleName(file.name);$('visualName').textContent=file.name;$('visualInfo').textContent='Opening media…';
     if(isVideo){
       videoMode=true;sourceImage=video;
       try {
         await new Promise((resolve,reject)=>{
-          const cleanup=()=>{video.removeEventListener('loadeddata',ok);video.removeEventListener('error',bad)};
+          const timer=setTimeout(()=>{cleanup();reject(Error('Video loading timed out'));},12000);const cleanup=()=>{clearTimeout(timer);video.removeEventListener('loadeddata',ok);video.removeEventListener('error',bad)};
           const ok=()=>{cleanup();resolve();},bad=()=>{cleanup();reject(new Error('Unsupported video format'));};
           video.addEventListener('loadeddata',ok,{once:true});video.addEventListener('error',bad,{once:true});
           video.src=url;video.load();
@@ -227,6 +229,7 @@
         renderVisual();
       }catch(err){if(serial!==importSerial)return;loadSample();toast('Image could not be decoded. Try PNG, JPEG or WebP.',true);}
     }
+    visualBusy=false;life.update();
   }
   function download(blob,name){
     const url=URL.createObjectURL(blob), a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
@@ -294,7 +297,7 @@
     audioRenderTimer=setTimeout(()=>{stopAudio();renderAudio()},100);
   }
   function makeAudioSample(){
-    ++audioImportSerial;stopAudio();
+    ++audioImportSerial;stopAudio();hasImportedAudio=false;life.update();
     const rate=24000,len=rate*7,array=new Float32Array(len);
     let seed=198, smooth=0;
     const windows=[[.7,1.3],[2.1,2.9],[3.1,3.5],[4.3,5.2],[5.6,6.1]];
@@ -314,9 +317,9 @@
     return audioCtx;
   }
   async function importAudio(file){
-    if(!file)return;
+    if(!file||audioBusy)return;
     if(file.size>100*1024*1024){toast('Audio import is limited to 100 MB.',true);return;}
-    const serial=++audioImportSerial;stopAudio();$('audioInfo').textContent='Decoding audio…';
+    if(hasImportedAudio&&!confirm('Replace current audio? Export processed WAV first if needed.'))return;audioBusy=true;life.update();const serial=++audioImportSerial;stopAudio();$('audioInfo').textContent='Decoding audio…';
     try{
       const context=getAudioContext(), bytes=await file.arrayBuffer(), decoded=await context.decodeAudioData(bytes);
       if(serial!==audioImportSerial)return;
@@ -324,8 +327,8 @@
       if(decoded.numberOfChannels>2)throw Error('Choose mono or stereo audio.');
       const channels=Array.from({length:decoded.numberOfChannels},(_,i)=>new Float32Array(decoded.getChannelData(i)));
       originalAudio={sampleRate:decoded.sampleRate,channels,name:titleName(file.name),info:decoded.duration.toFixed(2)+' seconds · '+(decoded.sampleRate/1000).toFixed(1)+' kHz · '+(channels.length===1?'Mono':'Stereo')};
-      $('audioName').textContent=file.name;renderAudio();
-    }catch(e){if(serial!==audioImportSerial)return;$('audioInfo').textContent=originalAudio?.info||'Unsupported audio';toast(e.message||'Audio could not be decoded. Try a WAV file.',true);}
+      $('audioName').textContent=file.name;hasImportedAudio=true;renderAudio();
+    }catch(e){if(serial!==audioImportSerial)return;$('audioInfo').textContent=originalAudio?.info||'Unsupported audio';toast(e.message||'Audio could not be decoded. Try a WAV file.',true);}finally{audioBusy=false;life.update()}
   }
   function stopAudio(){
     if(audioSource){try{audioSource.stop()}catch{}audioSource.disconnect();audioSource=null;}
@@ -360,14 +363,14 @@
     if(audio){video.pause();if(!originalAudio)makeAudioSample();}else stopAudio();
   }
   document.querySelectorAll('.tab').forEach(button=>button.addEventListener('click',()=>switchMode(button.dataset.mode)));
-  document.querySelectorAll('.problem').forEach(button=>button.addEventListener('click',()=>selectPreset(button.dataset.preset,button.dataset.preset==='key'&&imageName.startsWith('sample-'))));
+  document.querySelectorAll('.problem').forEach(button=>button.addEventListener('click',()=>selectPreset(button.dataset.preset,button.dataset.preset==='key'&&!visualUrl)));
   visualControls.forEach(id=>$(id).addEventListener('input',()=>{updateOutput(id);selectedPreset='custom';document.querySelectorAll('.problem').forEach(b=>b.classList.toggle('active',b.dataset.preset==='custom'));queueVisual();}));
   audioControls.forEach(id=>$(id).addEventListener('input',()=>{updateOutput(id);queueAudio();}));
   $('normalize').addEventListener('change',queueAudio);
   $('keyEnabled').addEventListener('change',queueVisual);$('keyColor').addEventListener('input',queueVisual);
   $('compareSlider').addEventListener('input',()=>setComparison($('compareSlider').value));
   $('resetVisual').addEventListener('click',resetVisual);
-  $('sampleBtn').addEventListener('click',()=>{resetVisual();loadSample('city');});
+  $('sampleBtn').addEventListener('click',()=>{if(!visualBusy&&(!visualUrl||confirm('Replace the imported source with a sample?'))){resetVisual();loadSample('city');}});
   $('visualImportBtn').addEventListener('click',()=>$('visualInput').click());
   $('visualInput').addEventListener('change',e=>{importVisual(e.target.files[0]);e.target.value='';});
   $('exportImage').addEventListener('click',exportVisual);
@@ -378,7 +381,7 @@
   video.addEventListener('seeked',()=>{if(videoMode){setVideoTime();queueVisual();}});
   $('videoSeek').addEventListener('input',()=>{if(videoMode){video.pause();video.currentTime=Number($('videoSeek').value);}});
   $('audioImportBtn').addEventListener('click',()=>$('audioInput').click());$('audioInput').addEventListener('change',e=>{importAudio(e.target.files[0]);e.target.value='';});
-  $('sampleAudio').addEventListener('click',makeAudioSample);
+  $('sampleAudio').addEventListener('click',()=>{if(!audioBusy&&(!hasImportedAudio||confirm('Replace the imported audio with a sample?')))makeAudioSample()});
   $('resetAudio').addEventListener('click',()=>{for(const id of audioControls)setControl(id,controls[id]);$('normalize').checked=false;stopAudio();renderAudio();});
   $('playOriginal').addEventListener('click',()=>playAudio('original'));$('playProcessed').addEventListener('click',()=>playAudio('processed'));$('stopAudio').addEventListener('click',stopAudio);
   $('exportAudio').addEventListener('click',()=>{if(!originalAudio)return;clearTimeout(audioRenderTimer);renderAudio();download(wavBlob(processedAudio),originalAudio.name+'-fixed.wav');toast('Processed WAV exported.');});

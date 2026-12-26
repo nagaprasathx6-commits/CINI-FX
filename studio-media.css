@@ -24,3 +24,17 @@ main{padding:9px;max-width:none}.workspace{grid-template-columns:minmax(176px,23
 @media(max-width:560px){.preset-dialog{width:calc(100vw - 14px);max-height:calc(100dvh - 14px);border-radius:12px}.preset-header{padding-top:14px}.preset-header p{font-size:11px}.preset-searchrow{gap:5px}.preset-searchrow button{font-size:11px;white-space:nowrap;padding:7px}.preset-tabs{gap:4px}.preset-tabs button{font-size:11px;padding:6px 10px}.preset-body{display:flex;flex-direction:column;gap:13px}.preset-detail{order:-1;position:static;display:grid;grid-template-columns:110px minmax(0,1fr);gap:7px;padding:9px;width:100%;box-sizing:border-box}.preview-label{grid-column:1/-1}#presetPreview{align-self:start}.preset-detail #presetDetail{min-width:0}.preset-detail #presetDetail h3{font-size:11px}.preset-detail #presetDetail dl{display:none}.preset-detail .preset-controls{grid-column:1/-1;grid-template-columns:1fr 1fr}.preset-detail>.preset-selection,.preset-detail>small{grid-column:1/-1}.preset-detail>small{font-size:10px}.preset-caption span:last-child{display:none}.preset-grid{gap:6px}.pres-copy{padding:6px}.pres-copy b{min-height:30px}.preset-open span{display:none}.topactions{flex-wrap:wrap;justify-content:flex-end}.inspector-tabs button{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.pres-card{transition:none}}
 .preset-controls button:active,.pres-copy button:active,.preset-open:active{background:#31577f!important;border-color:#a0cfff!important;box-shadow:inset 0 0 0 1px #fff2}
+
+/* Explicit save state on mobile; do not hide recovery errors in the toolbar. */
+.top #saved,.save-notice{color:#a7d0ff;overflow-wrap:anywhere}
+.save-notice{margin:.35rem 0;font-size:12px;font-weight:600}
+@media(max-width:640px){
+ .top{flex-wrap:wrap}
+ .top p{display:block!important;flex:1 0 100%;order:3;margin:0;padding:7px 8px;border:1px solid #31425a;border-radius:8px;background:#111c2b;line-height:1.45}
+ .top p #saved{margin-left:5px}
+ .inspector-tabs{overflow-x:auto}
+ .inspector-tabs button{min-height:44px;white-space:nowrap}
+ .topactions button{min-height:44px}
+ input:not([type=range]):not([type=file]):not([type=checkbox]):not([type=color]),select,textarea{font-size:16px!important}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
