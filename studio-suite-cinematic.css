@@ -1,0 +1,42 @@
+/* Original CINI FX creative studio · graphite and blue */
+body.studio-cinematic{background:#0b111a;background-image:radial-gradient(ellipse at 80% 0%,#132c46 0,transparent 34%);font-family:"CINI DM Sans","Segoe UI",Inter,sans-serif}
+.studio-cinematic main{max-width:1470px;padding:0 clamp(18px,3.8vw,64px)}
+.studio-cinematic .top{padding:12px clamp(18px,3.8vw,64px);border-color:#203248;background:#0b1320f2}
+.studio-cinematic .midnight-hero{position:relative;isolation:isolate;overflow:hidden;gap:clamp(20px,4vw,64px);min-height:420px;padding:36px 33px;margin:24px 0 35px;border-radius:24px;border:1px solid #2b425c;background:linear-gradient(115deg,#182f49,#101c2b 52%,#111c2e);box-shadow:0 20px 60px #01061050}
+.studio-cinematic .midnight-hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#10243800 20%,#0a17265e),url('space-hero.webp') center right/cover no-repeat;opacity:.11;mask-image:linear-gradient(90deg,transparent,#000)}
+.studio-cinematic .midnight-hero .hero-copy{padding:0}
+.studio-cinematic .midnight-hero h1{font-size:clamp(44px,5.5vw,83px);letter-spacing:-.07em;margin:0 0 17px;line-height:.99}
+.studio-cinematic .midnight-hero .hero-sub{font-size:16px;margin-bottom:25px;max-width:470px;line-height:1.55}
+.studio-cinematic .midnight-hero .eyebrow{font-size:11px;color:#9dc9f5}
+.studio-cinematic .midnight-hero .hero-foot{margin-top:22px}
+.studio-cinematic .midnight-hero .midnight-visual{transform:none!important;margin:0;min-width:0}
+.studio-cinematic .grade-showcase{background:#0c1521;box-shadow:0 20px 50px #0006;border-color:#3b5877;border-radius:17px}
+.studio-cinematic .studio-fastbar{display:flex;align-items:center;gap:10px;overflow-x:auto;padding:0 1px 15px;margin-bottom:25px;scrollbar-width:thin}
+.studio-cinematic .studio-fastbar strong{font-size:10px;letter-spacing:.16em;color:#85a9c8;white-space:nowrap;margin-right:6px}
+.studio-cinematic .studio-fastbar a{white-space:nowrap;font-size:12px;font-weight:700;border:1px solid #293b50;border-radius:20px;padding:9px 14px;color:#bccee1;background:#121f2c}
+.studio-cinematic .studio-fastbar a:hover{background:#1a3652;border-color:#3d79ad;color:#dcf0ff}
+.studio-cinematic .section{padding-top:12px;padding-bottom:34px}
+.studio-cinematic .section-head{border-bottom:1px solid #27394e;padding-bottom:12px;margin:0 0 19px}
+.studio-cinematic .section-head h2{font-size:clamp(25px,3vw,40px);letter-spacing:-.04em}
+.studio-cinematic .section-head p{font-size:13px}
+.studio-cinematic .tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.studio-cinematic .tools .tool{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;background:none;box-shadow:none;border:0;border-radius:14px;gap:0;overflow:hidden;transition:transform .2s}
+.studio-cinematic .tools .tool:hover{transform:translateY(-2px);background:none}
+.studio-cinematic .tool .tool-art.photo-art{position:relative;display:block;aspect-ratio:4/3;height:auto;min-height:0;width:100%;border:1px solid #30475e;border-radius:14px;background:linear-gradient(140deg,#172d43,#0d1927);overflow:hidden}
+.studio-cinematic .tool-art.photo-art img{position:static!important;display:block;height:100%!important;width:100%!important;object-fit:cover;object-position:center;opacity:.96;transition:transform .35s}
+.studio-cinematic .tools .tool:hover .tool-art.photo-art img{transform:scale(1.03)}
+.studio-cinematic .tool .tool-copy{flex:1;padding:14px 5px 12px;background:transparent;border:0;display:flex;flex-direction:column;min-width:0}
+.studio-cinematic .tool .label{color:#6baeff;font-size:10px;letter-spacing:.075em;font-weight:750}
+.studio-cinematic .tool h3{font-size:18px;letter-spacing:-.03em;margin:6px 0 4px}
+.studio-cinematic .tool p{font-size:12px;color:#a8bace;line-height:1.5;margin:0 0 10px}
+.studio-cinematic .tool .access{margin-top:auto;color:#75beff;font-size:12px}
+.studio-cinematic .library-feature{border:1px solid #2a435b;background:linear-gradient(130deg,#142a41,#0c1725);border-radius:18px;padding:25px!important;gap:22px}
+.studio-cinematic .library-feature-visual{border-radius:13px;overflow:hidden}
+.studio-cinematic .windows-download{display:flex;align-items:center;gap:14px;justify-content:space-between;background:#14243a;border:1px solid #2b4f74;border-radius:16px;padding:17px 20px;margin:-12px 0 30px}
+.studio-cinematic .windows-download span{font-size:12px;color:#a5bdd4;display:block}
+.studio-cinematic .windows-download strong{font-size:17px;display:block;margin:2px 0 5px}
+.studio-cinematic .windows-download .btn{white-space:nowrap}
+@media(max-width:1120px){.studio-cinematic .tools{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:850px){.studio-cinematic .midnight-hero{padding:26px 20px;grid-template-columns:1fr;min-height:0;margin-top:15px;gap:23px}.studio-cinematic .midnight-hero h1{font-size:clamp(40px,8vw,65px)}.studio-cinematic .tools{grid-template-columns:repeat(2,minmax(0,1fr))}.studio-cinematic .section-head{align-items:flex-start}.studio-cinematic .top nav{display:none}}
+@media(max-width:500px){.studio-cinematic main{padding:0 14px}.studio-cinematic .top{padding:11px 14px;gap:7px}.studio-cinematic .top .back{font-size:11px;padding:8px 10px}.studio-cinematic .midnight-hero{padding:24px 16px;border-radius:16px}.studio-cinematic .midnight-hero h1{font-size:49px}.studio-cinematic .midnight-hero .hero-sub{font-size:14px;margin-bottom:17px}.studio-cinematic .tools{gap:13px}.studio-cinematic .tool .tool-copy{padding:10px 2px}.studio-cinematic .tool h3{font-size:16px}.studio-cinematic .tool .label{font-size:9px}.studio-cinematic .tool p{font-size:11px;line-height:1.4}.studio-cinematic .windows-download{display:grid;gap:10px;padding:15px;margin-bottom:20px}.studio-cinematic .windows-download .btn{width:100%}.studio-cinematic .library-feature{padding:17px!important}.studio-cinematic .section-head p{font-size:11px}.studio-cinematic .section-head h2{font-size:26px}}
+@media(prefers-reduced-motion:reduce){.studio-cinematic *{transition:none!important;scroll-behavior:auto!important}}

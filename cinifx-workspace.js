@@ -7,6 +7,7 @@ const groups = [
  {label:"Studio", routes:[["Studio Pro","studio-suite.html"],["Media Editor","studio-media.html"],["Audio Editor","studio-media.html?mode=audio"],["Color Grade","studio-grade.html"],["Captions","studio-captions.html"],["Rotoscope","studio-roto.html"],["3D Studio","studio-3d.html"],["Graphics Editor","studio-editor.html"],["Presets & Templates","studio-library.html"]]},
  {label:"Toolkit",routes:[["Creator Workbench","creator-workbench.html"],["Creator Planner","creator-planner.html"],["Media Fix Lab","media-fix-lab.html"],["Cinema Lab","cinema-lab.html"],["Agent Relay","../Agent-Relay/"]]},
  {label:"Drop",routes:[["CINI FX Drop","cinifx-drop.html"]]},
+ {label:"Essentials",routes:[["All everyday utilities","essentials.html"]]},
  {label:"Pocket Studio",routes:[["Overview","../Pocket-Studio/"],["Android & Desktop Downloads","../Pocket-Studio/#downloads"],["Smart Scanner","../Pocket-Studio/pocket-scanner.html"],["Documents","../Pocket-Studio/pocket-documents.html"],["Presentations","../Pocket-Studio/pocket-design.html?mode=slides"],["Design Canvas","../Pocket-Studio/pocket-design.html?mode=design"],["Spreadsheets","../Pocket-Studio/pocket-spreadsheet.html"],["All utilities","../Pocket-Studio/#all"]]},
  {label:"AI Tools",routes:[["AI Tools","ai.html"],["Prompt Studio","ai.html#prompt-studio"]]},
  {label:"Repos",routes:[["GitHub Repositories","repos.html"]]},
@@ -31,6 +32,8 @@ function resolve(value) {
   if(!known.has(u.pathname)&&!owned.some(p=>u.pathname.startsWith(p)))return null;
   // Allow only owned HTML applications, not downloads or backend resources.
   if(!u.pathname.endsWith("/")&&!/\.html$/i.test(u.pathname))return null;
+  if(u.pathname===base.pathname+"studio-suite.html"&&!u.searchParams.has("v"))u.searchParams.set("v","allinone3");
+  if(u.pathname===owned[1]&&!u.searchParams.has("v"))u.searchParams.set("v","unique-visuals-20261226b");
   return u;
  }catch{return null}
 }
@@ -60,7 +63,7 @@ function draw(u){
  const {group,label}=routeFor(u);
  nav.replaceChildren(...groups.map(g=>{const a=anchor(g.label,g.routes[0][1]);if(g===group)a.setAttribute("aria-current","page");return a}));
  sub.hidden=group.routes.length<2;sub.replaceChildren(...group.routes.map(r=>{const a=anchor(r[0],r[1]);if(r[0]===label)a.setAttribute("aria-current","page");return a}));
- trail.hidden=group===groups[0];document.getElementById("current-label").textContent=label;
+ trail.hidden=group===groups[0];trail.classList.toggle("drop-trail",u.pathname===base.pathname+"cinifx-drop.html");document.getElementById("current-label").textContent=label;const hint=trail.querySelector(".save-hint");if(hint)hint.textContent=u.pathname===base.pathname+"cinifx-drop.html"?"Save received files before changing tabs; switching ends the transfer.":"Save your work before switching tools.";
  document.getElementById("standalone").href=u.href;
  frame.title="CINI FX · "+label;document.title="CINI FX — "+label;
  const current=nav.querySelector("[aria-current]"); if(current && (current.offsetLeft<nav.scrollLeft || current.offsetLeft+current.offsetWidth>nav.scrollLeft+nav.clientWidth))nav.scrollLeft=current.offsetLeft-nav.offsetLeft-12;

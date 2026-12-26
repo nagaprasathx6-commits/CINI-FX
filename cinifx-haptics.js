@@ -1,5 +1,6 @@
 (() => {
  "use strict";
+ if(window.self!==window.top)return;
  // Scoped to the CINI FX homepage; the visual controls never require vibration.
  const footer=document.querySelector(".site-footer");
  if(!footer||!document.body.classList.contains("reel-home")||document.getElementById("cinifx-touch-settings"))return;
