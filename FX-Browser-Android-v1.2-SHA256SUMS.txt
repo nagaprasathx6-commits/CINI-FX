@@ -1,0 +1,2 @@
+f7d597ea6e6ad3d39483528ee115e25382d76fb45a257c0096770edb9f7f8d7a  FX-Browser-Android-v1.2.apk
+23c73406f5fb930ab7605a48bceea01744faf0ef1cb26dfeb2858c18247efe0d  FX-Browser-Android-v1.2-Source.zip
