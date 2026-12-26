@@ -4,11 +4,11 @@ const base = new URL("./", location.href), origin = location.origin;
 const owned = ["Pocket-Studio", "cinifx-student-offers", "Agent-Relay"].map(p=>new URL("../"+p+"/",base).pathname);
 const groups = [
  {label:"Home", routes:[["Home","home.html"]]},
- {label:"Studio", routes:[["Studio Pro","studio-suite.html"],["Windows App","studio-suite.html#desktop-app"],["Media Editor","studio-media.html"],["Audio Editor","studio-media.html?mode=audio"],["Color Grade","studio-grade.html"],["Captions","studio-captions.html"],["Rotoscope","studio-roto.html"],["3D Studio","studio-3d.html"],["Graphics Editor","studio-editor.html"],["Presets & Templates","studio-library.html"]]},
- {label:"Toolkit",routes:[["Creator Workbench","creator-workbench.html"],["Creator Planner","creator-planner.html"],["Media Fix Lab","media-fix-lab.html"],["Cinema Lab","cinema-lab.html"],["Agent Relay","../Agent-Relay/"]]},
+ {label:"Studio", routes:[["Studio Pro","studio-suite.html"],["Windows App","studio-suite.html#desktop-app"],["Media Editor","studio-media.html"],["Audio Editor","studio-media.html?mode=audio"],["Color Grade","studio-grade.html"],["Captions","studio-captions.html"],["Rotoscope","studio-roto.html"],["Chroma Key Studio","studio-keyer.html"],["3D Studio","studio-3d.html"],["Graphics Editor","studio-editor.html"],["Presets & Templates","studio-library.html"]]},
+ {label:"Toolkit",routes:[["Creator Workbench","creator-workbench.html"],["Creator Planner","creator-planner.html"],["Media Fix Lab","media-fix-lab.html"],["Cinema Lab","cinema-lab.html"],["Agent Relay","../Agent-Relay/"],["FX Browser","fx-browser.html"],["Drive Save","drive-save.html"]]},
  {label:"Drop",routes:[["CINI FX Drop","cinifx-drop.html"]]},
  {label:"Essentials",routes:[["All everyday utilities","essentials.html"]]},
- {label:"Pocket Studio",routes:[["Overview","../Pocket-Studio/"],["Android & Desktop Downloads","../Pocket-Studio/#downloads"],["Smart Scanner","../Pocket-Studio/pocket-scanner.html"],["Documents","../Pocket-Studio/pocket-documents.html"],["Presentations","../Pocket-Studio/pocket-design.html?mode=slides"],["Design Canvas","../Pocket-Studio/pocket-design.html?mode=design"],["Spreadsheets","../Pocket-Studio/pocket-spreadsheet.html"],["All utilities","../Pocket-Studio/#all"]]},
+ {label:"Pocket Studio",routes:[["Overview","../Pocket-Studio/"],["Work Studio & Downloads","../Pocket-Studio/#downloads"],["Smart Scanner","../Pocket-Studio/pocket-scanner.html"],["Documents","../Pocket-Studio/pocket-documents.html"],["Presentations","../Pocket-Studio/pocket-design.html?mode=slides"],["Design Canvas","../Pocket-Studio/pocket-design.html?mode=design"],["Spreadsheets","../Pocket-Studio/pocket-spreadsheet.html"],["All utilities","../Pocket-Studio/#all"]]},
  {label:"AI Tools",routes:[["AI Tools","ai.html"],["Prompt Studio","ai.html#prompt-studio"]]},
  {label:"Repos",routes:[["GitHub Repositories","repos.html"]]},
  {label:"Student Offers",routes:[["Student Offers","../cinifx-student-offers/"]]},
@@ -32,7 +32,7 @@ function resolve(value) {
   if(!known.has(u.pathname)&&!owned.some(p=>u.pathname.startsWith(p)))return null;
   // Allow only owned HTML applications, not downloads or backend resources.
   if(!u.pathname.endsWith("/")&&!/\.html$/i.test(u.pathname))return null;
-  if(u.pathname===base.pathname+"studio-suite.html"&&!u.searchParams.has("v"))u.searchParams.set("v","studio-app-1");
+  if(u.pathname===base.pathname+"studio-suite.html"&&!u.searchParams.has("v"))u.searchParams.set("v","creative-workspace-2");
   if(u.pathname===owned[1]&&!u.searchParams.has("v"))u.searchParams.set("v","unique-visuals-20261226b");
   return u;
  }catch{return null}
