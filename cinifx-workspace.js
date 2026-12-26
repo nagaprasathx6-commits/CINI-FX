@@ -7,7 +7,7 @@ const groups = [
  {label:"Studio", routes:[["Studio Pro","studio-suite.html"],["Media Editor","studio-media.html"],["Audio Editor","studio-media.html?mode=audio"],["Color Grade","studio-grade.html"],["Captions","studio-captions.html"],["Rotoscope","studio-roto.html"],["3D Studio","studio-3d.html"],["Graphics Editor","studio-editor.html"],["Presets & Templates","studio-library.html"]]},
  {label:"Toolkit",routes:[["Creator Workbench","creator-workbench.html"],["Creator Planner","creator-planner.html"],["Media Fix Lab","media-fix-lab.html"],["Cinema Lab","cinema-lab.html"],["Agent Relay","../Agent-Relay/"]]},
  {label:"Drop",routes:[["CINI FX Drop","cinifx-drop.html"]]},
- {label:"Pocket Studio",routes:[["Pocket Studio · Android / Desktop / Web","../Pocket-Studio/"]]},
+ {label:"Pocket Studio",routes:[["Overview","../Pocket-Studio/"],["Android & Desktop Downloads","../Pocket-Studio/#downloads"],["Smart Scanner","../Pocket-Studio/pocket-scanner.html"],["Documents","../Pocket-Studio/pocket-documents.html"],["Presentations","../Pocket-Studio/pocket-design.html?mode=slides"],["Design Canvas","../Pocket-Studio/pocket-design.html?mode=design"],["Spreadsheets","../Pocket-Studio/pocket-spreadsheet.html"],["All utilities","../Pocket-Studio/#all"]]},
  {label:"AI Tools",routes:[["AI Tools","ai.html"],["Prompt Studio","ai.html#prompt-studio"]]},
  {label:"Repos",routes:[["GitHub Repositories","repos.html"]]},
  {label:"Student Offers",routes:[["Student Offers","../cinifx-student-offers/"]]},
