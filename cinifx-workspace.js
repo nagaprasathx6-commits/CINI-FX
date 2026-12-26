@@ -4,7 +4,7 @@ const base = new URL("./", location.href), origin = location.origin;
 const owned = ["Pocket-Studio", "cinifx-student-offers", "Agent-Relay"].map(p=>new URL("../"+p+"/",base).pathname);
 const groups = [
  {label:"Home", routes:[["Home","home.html"]]},
- {label:"Studio", routes:[["Studio Pro","studio-suite.html"],["Media Editor","studio-media.html"],["Audio Editor","studio-media.html?mode=audio"],["Color Grade","studio-grade.html"],["Captions","studio-captions.html"],["Rotoscope","studio-roto.html"],["3D Studio","studio-3d.html"],["Graphics Editor","studio-editor.html"],["Presets & Templates","studio-library.html"]]},
+ {label:"Studio", routes:[["Studio Pro","studio-suite.html"],["Windows App","studio-suite.html#desktop-app"],["Media Editor","studio-media.html"],["Audio Editor","studio-media.html?mode=audio"],["Color Grade","studio-grade.html"],["Captions","studio-captions.html"],["Rotoscope","studio-roto.html"],["3D Studio","studio-3d.html"],["Graphics Editor","studio-editor.html"],["Presets & Templates","studio-library.html"]]},
  {label:"Toolkit",routes:[["Creator Workbench","creator-workbench.html"],["Creator Planner","creator-planner.html"],["Media Fix Lab","media-fix-lab.html"],["Cinema Lab","cinema-lab.html"],["Agent Relay","../Agent-Relay/"]]},
  {label:"Drop",routes:[["CINI FX Drop","cinifx-drop.html"]]},
  {label:"Essentials",routes:[["All everyday utilities","essentials.html"]]},
@@ -32,7 +32,7 @@ function resolve(value) {
   if(!known.has(u.pathname)&&!owned.some(p=>u.pathname.startsWith(p)))return null;
   // Allow only owned HTML applications, not downloads or backend resources.
   if(!u.pathname.endsWith("/")&&!/\.html$/i.test(u.pathname))return null;
-  if(u.pathname===base.pathname+"studio-suite.html"&&!u.searchParams.has("v"))u.searchParams.set("v","allinone3");
+  if(u.pathname===base.pathname+"studio-suite.html"&&!u.searchParams.has("v"))u.searchParams.set("v","studio-app-1");
   if(u.pathname===owned[1]&&!u.searchParams.has("v"))u.searchParams.set("v","unique-visuals-20261226b");
   return u;
  }catch{return null}
@@ -40,7 +40,7 @@ function resolve(value) {
 function same(a,b){return a&&b&&a.href===b.href}
 function routeFor(u){
  for(const group of groups){
-  const exact=group.routes.find(r=>same(new URL(r[1],base),u));
+  const exact=group.routes.find(r=>same(resolve(r[1]),u));
   if(exact)return {group,label:exact[0]};
  }
  for(const group of groups){
