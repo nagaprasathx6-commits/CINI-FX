@@ -34,6 +34,7 @@ function resolve(value) {
   if(!known.has(u.pathname)&&!owned.some(p=>u.pathname.startsWith(p)))return null;
   // Allow only owned HTML applications, not downloads or backend resources.
   if(!u.pathname.endsWith("/")&&!/\.html$/i.test(u.pathname))return null;
+  if(u.pathname===base.pathname+"fx-browser.html")u.searchParams.set("v","external-tabs-2");
   if(u.pathname===base.pathname+"studio-suite.html"&&!u.searchParams.has("v"))u.searchParams.set("v","creative-workspace-2");
   if(u.pathname===owned[1]&&!u.searchParams.has("v"))u.searchParams.set("v","unique-visuals-20261226b");
   return u;
