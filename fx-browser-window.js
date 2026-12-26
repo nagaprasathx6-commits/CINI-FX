@@ -28,13 +28,48 @@ function makeFrame(t){let f=node('iframe');f.title=t.title;f.referrerPolicy='str
 // External embeds are optional previews, never a proxy or a replacement for a browser's trusted address bar.
 function isDownload(u){return !!u&&(/\.(?:zip|apk|exe|msi|dmg|pkg|deb|pdf|rar|7z|tar|gz|docx|xlsx|pptx)$/i.test(u.pathname)||u.hostname==='raw.githubusercontent.com'||u.pathname.includes('/releases/download/'))}
 function directOnly(u){if(!u)return true;const host=u.hostname.toLowerCase(), path=u.pathname.toLowerCase();
- return u.protocol!=='https:'||u.origin===origin||/^(localhost|\[.*\]|[\d.]+)$/i.test(host)||!host.includes('.')||
+ return u.protocol!=='https:'||u.origin===origin||/^(?:www\.)?(?:duckduckgo\.com|bing\.com|google\.(?:com|co\.in|in|co\.uk))$/.test(host)||/^(localhost|\[.*\]|[\d.]+)$/i.test(host)||!host.includes('.')||
  /(?:^|\.)(gov\.in|nic\.in|gov|mil|ac\.in)$/.test(host)||
  /(?:^|[.-])(bank|banking|payment|payments|pay|upi|accounts|auth|login|signin|passport)(?:[.-]|$)/.test(host)||
  /(?:login|sign[-_]?in|oauth|checkout|payment|password|authenticate|otp|verify)/.test(path)||
  isDownload(u);
 }
+function searchQuery(u){
+ if(!u)return null;let host=u.hostname.toLowerCase().replace(/^www\./,'');
+ if(host!=='duckduckgo.com'&&host!=='bing.com'&&!/^google\.(?:com|co\.in|in|co\.uk)$/.test(host))return null;
+ let q=u.searchParams.get('q');return q&&q.trim()?q.trim().slice(0,300):null
+}
+function searchLink(engine,q){
+ let u=new URL(engine==='google'?'https://www.google.com/search':engine==='bing'?'https://www.bing.com/search':'https://duckduckgo.com/');
+ u.searchParams.set('q',q);let a=node('a',engine==='google'?'Search Google ↗':engine==='bing'?'Search Bing ↗':'Search DuckDuckGo ↗','secondary search-link');
+ a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';return a
+}
+function makeSearch(t,u,q){
+ let panel=node('section',undefined,'remote-panel search-panel');panel.setAttribute('aria-label','FX Browser search');
+ let scroll=node('div',undefined,'search-scroll'), hero=node('div',undefined,'search-hero');
+ hero.append(node('p','FX BROWSER · SEARCH','eyebrow'),node('h2','Results for “'+q+'”'),node('p','Search engines restrict website embedding. Choose a CINI FX result, get Wikipedia article results, or open the full web search on the original search engine.','search-copy'));
+ let links=node('div',undefined,'search-links');for(let engine of ['google','duckduckgo','bing'])links.append(searchLink(engine,q));hero.append(links);scroll.append(hero);
+ let local=node('section',undefined,'search-section');local.append(node('h3','CINI FX workspace & government guides'));
+ let all=toolRows.map(r=>({name:r[0],desc:r[3],path:r[2]})).concat(PS_SERVICES.map((r,i)=>({name:r.name+' · '+r.ta,desc:r.agency+' · '+r.detail,path:'public-services.html?service='+i})));
+ let tokens=q.toLowerCase().split(/\s+/).filter(Boolean),matches=all.filter(x=>tokens.every(k=>(x.name+' '+x.desc).toLowerCase().includes(k))).slice(0,12);
+ if(matches.length){matches.forEach(x=>{let b=node('button',undefined,'search-result');b.type='button';b.append(node('strong',x.name),node('span',x.desc));b.onclick=()=>newTool(x.path);local.append(b)})}
+ else local.append(node('p','No matching CINI FX tools or guides. Full web search is available above.','fine'));
+ scroll.append(local);
+ let wiki=node('section',undefined,'search-section');wiki.append(node('h3','Wikipedia · article search'),node('p','Optional: send this search query to Wikipedia for public article titles. No login or CINI FX backend; this is not a full-web search.','fine'));
+ let actions=node('div',undefined,'wiki-actions'), lang=node('select');lang.setAttribute('aria-label','Wikipedia language');for(let [v,l] of [['en','English'],['ta','தமிழ்']]){let o=node('option',l);o.value=v;lang.append(o)}lang.value=/[\u0B80-\u0BFF]/.test(q)?'ta':'en';
+ let b=node('button','Find Wikipedia articles','primary');b.type='button';actions.append(lang,b);wiki.append(actions);let result=node('div',undefined,'wiki-results');result.setAttribute('aria-live','polite');wiki.append(result);scroll.append(wiki);
+ b.onclick=async()=>{b.disabled=true;result.replaceChildren(node('p','Searching Wikipedia…','fine'));let ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),10000);
+  try{let langCode=lang.value==='ta'?'ta':'en',api=new URL('https://'+langCode+'.wikipedia.org/w/api.php');api.search=new URLSearchParams({action:'query',list:'search',srsearch:q,srlimit:'8',srprop:'',format:'json',origin:'*'}).toString();
+   let res=await fetch(api.href,{credentials:'omit',referrerPolicy:'no-referrer',signal:ctrl.signal});if(!res.ok)throw Error('Unavailable');let data=await res.json(),rows=Array.isArray(data?.query?.search)?data.query.search.slice(0,8):[];result.replaceChildren();
+   for(let row of rows){if(!Number.isSafeInteger(row.pageid)||typeof row.title!=='string')continue;let link=node('button',undefined,'search-result');link.type='button';link.append(node('strong',row.title),node('span','Wikipedia · '+(langCode==='ta'?'தமிழ்':'English')+' · open article'));link.onclick=()=>newExternal(new URL('https://'+langCode+'.wikipedia.org/?curid='+row.pageid));result.append(link)}
+   if(!result.children.length)result.append(node('p','No matching Wikipedia articles. Try another query or search engine.','fine'));
+  }catch{result.replaceChildren(node('p','Wikipedia search is currently unavailable. Use the original search links above.','fine'))}finally{clearTimeout(timer);b.disabled=false}
+ };
+ panel.append(scroll);panel.hidden=true;t.remote=panel;$('frames').append(panel);
+}
 function makeRemote(t,u){
+ let q=searchQuery(u);if(q){makeSearch(t,u,q);return}
+
  let panel=node('section',undefined,'remote-panel');panel.setAttribute('aria-label','External website preview');
  let bar=node('div',undefined,'remote-bar'), info=node('div',undefined,'remote-info'), tag=node('span',directOnly(u)?'OFFICIAL / SEPARATE WEBSITE':'EXTERNAL WEBSITE PREVIEW','remote-tag');
  let host=node('strong',u.hostname);host.title=u.href;
@@ -53,7 +88,7 @@ function makeRemote(t,u){
 function removeRemote(t){t.remote?.remove();t.remote=null;t.remoteFrame=null}
 function showRemote(t,u,record){if(!u)return;let url=u.href;if(t.external&&t.url===url&&t.remote)return;
  if(record){t.history.splice(t.pos+1);t.history.push(url);t.pos=t.history.length-1}
- removeRemote(t);t.frame?.remove();t.frame=null;t.url=url;t.title=u.hostname;t.external=true;makeRemote(t,u);render();say(directOnly(u)?'Separate site · '+u.hostname:'External preview · '+u.hostname+' · original website available.',u.href);
+ removeRemote(t);t.frame?.remove();t.frame=null;t.url=url;let q=searchQuery(u);t.title=q?'Search · '+q.slice(0,50):u.hostname;t.external=true;makeRemote(t,u);render();say(q?'Search workspace · choose a result or original engine.':directOnly(u)?'Separate site · '+u.hostname:'External preview · '+u.hostname+' · original website available.',u.href);
 }
 function newExternal(u){if(!u)return;let owned=internal(u);if(owned){newTool(owned.href);return}let existing=tabs.find(t=>t.external&&t.url===u.href);if(existing){select(existing.id);return}let t=visible();if(t&&!t.url){showRemote(t,u,true);return}if(!create())return;showRemote(visible(),u,true)}
 function bindLinks(doc,t){doc.addEventListener('click',ev=>{if(ev.defaultPrevented||ev.button!==0||ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey)return;const a=ev.target?.closest?.('a[href]');if(!a||a.hasAttribute('download')||a.getAttribute('href')?.startsWith('#'))return;let u;try{u=new URL(a.href,doc.location.href)}catch{return}if(u.protocol==='blob:'||u.protocol==='mailto:'||u.protocol==='tel:')return;let owned=internal(u);if(owned){if(a.target==='_blank'){ev.preventDefault();newTool(owned.href);return}if(owned.pathname===internal(safe(t.url))?.pathname&&owned.search===internal(safe(t.url))?.search&&owned.hash)return;ev.preventDefault();go(t,owned,true);return}if(['http:','https:'].includes(u.protocol)){if(isDownload(u)){// Keep actual file downloads functional.
@@ -68,7 +103,7 @@ function home(){let t=visible();if(!t.url)return;t.history.splice(t.pos+1);t.his
 function openExternal(u){if(!u||!['http:','https:'].includes(u.protocol)||u.username||u.password)return;let a=node('a');a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';document.body.append(a);a.click();a.remove();say('Opened in your browser. Official sites keep their own security and UI.',u.href)}
 function newTool(path){let u=internal(safe(path));if(!u)return;let existing=tabs.find(x=>x.url===u.href);if(existing){select(existing.id);return}if(!visible().url)go(visible(),u,true);else create(u)}
 $('add-tab').onclick=()=>create();$('back').onclick=()=>historyMove(-1);$('forward').onclick=()=>historyMove(1);$('home').onclick=home;$('reload').onclick=()=>{let t=visible();if(t.url&&confirm('Reload '+t.title+'? Save any unsaved work first.')){if(t.external){let u=safe(t.url);removeRemote(t);makeRemote(t,u);render();say('External preview refreshed.',t.url)}else if(t.frame)t.frame.src=t.url}};$('expand').onclick=()=>{let u=safe(visible().url);if(u)openExternal(u)};
-$('address-form').onsubmit=e=>{e.preventDefault();let u=resolve($('address').value);if(!u){say('Enter a website or search words. Only HTTP/HTTPS links are supported.');return}if(internal(u))go(visible(),u,true);else newExternal(u)};
+$('address-form').onsubmit=e=>{e.preventDefault();let u=resolve($('address').value);if(!u){say('Enter a website or search words. Only HTTP/HTTPS links are supported.');return}$('address').blur();if(internal(u))go(visible(),u,true);else newExternal(u)};
 document.addEventListener('click',e=>{let b=e.target.closest?.('[data-tool]');if(b)newTool(b.dataset.tool);else if(e.target.closest?.('[data-category]'))home()});
 $('downloads').onclick=()=>newTool('fx-browser-downloads.html');
 function renderTools(){const r=$('tool-grid');r.replaceChildren();(allTools?toolRows:toolRows.slice(0,8)).forEach(([name,icon,path,sub])=>{let b=node('button',undefined,'tool');b.type='button';b.dataset.tool=path;b.append(node('span',icon,'icon'),node('strong',name),node('small',sub));r.append(b)});$('show-tools').textContent=allTools?'Show fewer':'All '+toolRows.length+' tools'}
