@@ -8,6 +8,7 @@ const groups = [
  {label:"Toolkit",routes:[["Creator Workbench","creator-workbench.html"],["Creator Planner","creator-planner.html"],["Media Fix Lab","media-fix-lab.html"],["Cinema Lab","cinema-lab.html"],["Agent Relay","../Agent-Relay/"],["FX Browser","fx-browser.html"],["Drive Save","drive-save.html"]]},
  {label:"Drop",routes:[["CINI FX Drop","cinifx-drop.html"]]},
  {label:"Essentials",routes:[["All everyday utilities","essentials.html"]]},
+ {label:"Public Services",routes:[["Government & public services","public-services.html"]]},
  {label:"Pocket Studio",routes:[["Overview","../Pocket-Studio/"],["Work Studio & Downloads","../Pocket-Studio/#downloads"],["Smart Scanner","../Pocket-Studio/pocket-scanner.html"],["Documents","../Pocket-Studio/pocket-documents.html"],["Presentations","../Pocket-Studio/pocket-design.html?mode=slides"],["Design Canvas","../Pocket-Studio/pocket-design.html?mode=design"],["Spreadsheets","../Pocket-Studio/pocket-spreadsheet.html"],["All utilities","../Pocket-Studio/#all"]]},
  {label:"AI Tools",routes:[["AI Tools","ai.html"],["Prompt Studio","ai.html#prompt-studio"]]},
  {label:"Repos",routes:[["GitHub Repositories","repos.html"]]},
