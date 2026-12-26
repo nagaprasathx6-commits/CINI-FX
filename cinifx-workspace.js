@@ -3,7 +3,7 @@
 const base = new URL("./", location.href), origin = location.origin;
 const owned = ["Pocket-Studio", "cinifx-student-offers", "Agent-Relay"].map(p=>new URL("../"+p+"/",base).pathname);
 const groups = [
- {label:"Home", routes:[["Home","workspace-home.html"],["Cinematic experience","home.html"]]},
+ {label:"Home", routes:[["Home","home.html"],["Quick tool directory","workspace-home.html"]]},
  {label:"Studio", routes:[["Studio Pro","studio-suite.html"],["Windows App","studio-suite.html#desktop-app"],["Media Editor","studio-media.html"],["Audio Editor","studio-media.html?mode=audio"],["Color Grade","studio-grade.html"],["Captions","studio-captions.html"],["Rotoscope","studio-roto.html"],["Chroma Key Studio","studio-keyer.html"],["3D Studio","studio-3d.html"],["Graphics Editor","studio-editor.html"],["Presets & Templates","studio-library.html"]]},
  {label:"FX Browser",routes:[["FX Browser","fx-browser.html"]]},
  {label:"Toolkit",routes:[["Creator Workbench","creator-workbench.html"],["Creator Planner","creator-planner.html"],["Media Fix Lab","media-fix-lab.html"],["Cinema Lab","cinema-lab.html"],["Agent Relay","../Agent-Relay/"],["Drive Save","drive-save.html"]]},
@@ -48,7 +48,7 @@ function resolve(value) {
   if(u.pathname===base.pathname||u.pathname===base.pathname+"index.html"){
     const t=u.searchParams.get("view");
     if(t){if(t.length>1600)return null;const n=new URL(t,base);if(n.pathname===base.pathname||n.pathname===base.pathname+"index.html")return null;return resolve(n.href)}
-    return new URL((u.hash?"home.html":"workspace-home.html")+u.hash,base);
+    return new URL((!navigator.onLine&&!u.hash?"workspace-home.html":"home.html")+u.hash,base);
   }
   if(!known.has(u.pathname)&&!owned.some(p=>u.pathname.startsWith(p)))return null;
   if(!u.pathname.endsWith("/")&&!/\.html$/i.test(u.pathname))return null;
@@ -63,7 +63,7 @@ function routeFor(u){
  for(const g of groups){const r=g.routes.find(r=>{const p=new URL(r[1],base).pathname;return p.endsWith("/")?u.pathname.startsWith(p):u.pathname===p});if(r)return{group:g,label:r[0]}}
  return {group:groups[1],label:u.pathname.split("/").pop().replace(/[-.]/g," ")||"Workspace resource"};
 }
-function shellHref(u){const s=new URL("./",base);if(u.pathname!==base.pathname+"workspace-home.html"||u.search||u.hash)s.searchParams.set("view",u.pathname+u.search+u.hash);return s}
+function shellHref(u){const s=new URL("./",base);if(u.pathname!==base.pathname+"home.html"||u.search)s.searchParams.set("view",u.pathname+u.search+u.hash);else s.hash=u.hash;return s}
 function anchor(text,route){const a=document.createElement("a"),u=resolve(route);if(!u)return a;a.href=shellHref(u).href;a.dataset.route=route;a.textContent=text;return a}
 function read(keyName){try{const v=JSON.parse(localStorage.getItem(keyName)||"[]");return Array.isArray(v)?v.filter(x=>typeof x==="string"&&resolve(x)).slice(0,20):[]}catch{return[]}}
 function store(keyName,arr){try{localStorage.setItem(keyName,JSON.stringify(arr.slice(0,20)))}catch{}}
@@ -90,12 +90,13 @@ function showStatus(s){
  document.getElementById("favorite-tool").setAttribute("aria-pressed",String(read(FAVORITES).includes(key(s.url))));
 }
 function draw(s){
- const u=s.url,{group,label}=routeFor(u);const primaryNames=["Home","Studio","Pocket Studio","Student Offers","Essentials","Drop","Public Services"];
- const primary=primaryNames.map(label=>groups.find(g=>g.label===label)).filter(Boolean);
- nav.replaceChildren(...primary.map(g=>{const a=anchor(g.label==="Studio"?"Create":g.label==="Pocket Studio"?"Work":g.label==="Student Offers"?"Students":g.label==="Essentials"?"Everyday":g.label,g.routes[0][1]);if(g===group)a.setAttribute("aria-current","page");return a}));
- const more=document.createElement("button");more.type="button";more.textContent="More";more.className="nav-more";more.addEventListener("click",openDirectory);if(!primary.includes(group))more.setAttribute("aria-current","page");nav.append(more);
+ const u=s.url,{group,label}=routeFor(u);
+ const scroll=nav.scrollLeft;
+ nav.replaceChildren(...groups.map(g=>{const a=anchor(g.label,g.routes[0][1]);if(g===group)a.setAttribute("aria-current","page");return a}));
+ nav.scrollLeft=scroll;
+ const current=nav.querySelector("[aria-current=page]");if(current){const c=current.getBoundingClientRect(),n=nav.getBoundingClientRect();if(c.left<n.left||c.right>n.right)nav.scrollLeft+=c.left-n.left-12;}
  sub.hidden=group.routes.length<2||group===groups[0];sub.replaceChildren(...group.routes.map(r=>{const a=anchor(r[0],r[1]);if(r[0]===label)a.setAttribute("aria-current","page");return a}));
- trail.hidden=u.pathname===base.pathname+"workspace-home.html";document.getElementById("current-label").textContent=label;document.getElementById("standalone").href=u.href;
+ trail.hidden=group===groups[0];document.getElementById("current-label").textContent=label;document.getElementById("standalone").href=u.href;
  document.title="CINI FX — "+label;s.frame.title="CINI FX · "+label;renderTabs();showStatus(s);
 }
 function permissions(u){
@@ -107,7 +108,7 @@ function permissions(u){
  return "";
 }
 function historySet(u,mode){if(mode==="none")return;const target=shellHref(u);if(target.href!==location.href)history[mode==="replace"?"replaceState":"pushState"]({view:u.href},"",target)}
-function record(s){if(s.url.pathname===base.pathname+"workspace-home.html")return;const k=key(s.url);store(RECENT,[k,...read(RECENT).filter(x=>x!==k)])}
+function record(s){if(groups[0].routes.some(r=>s.url.pathname===new URL(r[1],base).pathname))return;const k=key(s.url);store(RECENT,[k,...read(RECENT).filter(x=>x!==k)])}
 function activate(s,mode="push"){
  if(active&&active!==s){active.frame.hidden=true;active.frame.removeAttribute("id");active.frame.setAttribute("aria-hidden","true");try{active.frame.contentWindow.postMessage({type:"cinifx:visibility",version:1,visible:false},origin)}catch{}}
  active=s;s.frame.hidden=false;s.frame.id="workspace";s.frame.removeAttribute("aria-hidden");try{s.frame.contentWindow.postMessage({type:"cinifx:visibility",version:1,visible:true},origin)}catch{}
@@ -116,7 +117,7 @@ function activate(s,mode="push"){
 function closeSession(s){
  if(!canClose(s))return;
  const was=s===active;clearTimeout(s.timer);sessions.delete(s.id);s.frame.remove();
- if(was){active=null;const n=[...sessions.values()].at(-1);if(n)activate(n);else setRoute("workspace-home.html") }
+ if(was){active=null;const n=[...sessions.values()].at(-1);if(n)activate(n);else setRoute("home.html") }
  else renderTabs();
 }
 function arm(s){s.loaded=false;s.failed=false;clearTimeout(s.timer);s.timer=setTimeout(()=>{if(!s.loaded){s.failed=true;if(s===active)showStatus(s)}},12000);if(s===active)showStatus(s)}
@@ -156,7 +157,7 @@ function loaded(s){
   w.addEventListener("hashchange",()=>{const updated=resolve(w.location.href);if(updated){s.url=updated;if(s===active){draw(s);historySet(updated,"replace")}}});
  }catch{s.failed=true;s.loaded=false;if(s===active)showStatus(s)}
 }
-function fromLocation(){return resolve(location.href)||resolve("workspace-home.html")}
+function fromLocation(){return resolve(location.href)||resolve("home.html")}
 function closeDirectory(){if(dir.open)dir.close();browse.setAttribute("aria-expanded","false")}
 function normalized(t){return t.toLocaleLowerCase().normalize("NFKC")}
 function renderDirectory(){
@@ -167,7 +168,7 @@ function renderDirectory(){
  if(!list.childElementCount){const p=document.createElement("p");p.className="directory-empty";p.textContent="No matching tools. Try a different search.";list.append(p)}
 }
 function openDirectory(){if(!dir.open)search.value="";renderDirectory();if(!dir.open)dir.showModal();browse.setAttribute("aria-expanded","true");search.focus()}
-document.addEventListener("click",e=>{const a=e.target.closest?.("a[data-route],#brand");if(!a||e.button!==0||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;e.preventDefault();if(setRoute(a.dataset.route||"workspace-home.html"))closeDirectory()});
+document.addEventListener("click",e=>{const a=e.target.closest?.("a[data-route],#brand");if(!a||e.button!==0||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;e.preventDefault();if(setRoute(a.dataset.route||"home.html"))closeDirectory()});
 window.addEventListener("message",e=>{
  if(e.origin!==origin)return;const s=[...sessions.values()].find(x=>x.frame.contentWindow===e.source);const d=e.data;
  if(!s||!d||typeof d!=="object"||d.version!==1||d.type!=="cinifx:lifecycle"||typeof d.busy!=="boolean"||typeof d.dirty!=="boolean")return;
