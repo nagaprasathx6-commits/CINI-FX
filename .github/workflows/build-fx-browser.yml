@@ -1,0 +1,124 @@
+name: Build FX Browser 1.2 portable releases
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-fx-browser.yml'
+      - 'FX-Browser-Desktop-Setup-v1.2.zip'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fx-browser-v1-2-portable-release
+  cancel-in-progress: false
+
+jobs:
+  portable-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    env:
+      SETUP_SHA: '486fbdc88ca7d85706507637479e80936cd2955577978142912d6fb9c427b1fa'
+      WIN_SHA: '995589212d0daceb6e37e828dcc565765c343aba9bf2b7acbc4f912c8b1be3b3'
+      LINUX_SHA: 'fac4e412c83c71d4fe78c098aba46486db84e76e7511bce28dfe914ee2c737a3'
+      ELECTRON_VERSION: '45.8.2'
+      RELEASE_TAG: 'fx-browser-v1.2.0-preview'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Verify reviewed app archive and official runtime hashes
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf '%s  %s\n' "$SETUP_SHA" "FX-Browser-Desktop-Setup-v1.2.zip" | sha256sum --check
+          mkdir -p build/source build/runtime build/packages
+          unzip -q FX-Browser-Desktop-Setup-v1.2.zip -d build/source
+          test -f build/source/app/main.cjs
+          test -f build/source/app/logo.jpg
+          node --check build/source/app/main.cjs
+          node --check build/source/app/renderer.js
+          node --check build/source/app/companion.js
+          for platform in win32-x64 linux-x64; do
+            archive="electron-v$ELECTRON_VERSION-$platform.zip"
+            curl --fail --location --retry 2 --proto '=https' \
+              "https://github.com/electron/electron/releases/download/v$ELECTRON_VERSION/$archive" \
+              --output "build/runtime/$archive"
+          done
+          printf '%s  %s\n' "$WIN_SHA" "build/runtime/electron-v$ELECTRON_VERSION-win32-x64.zip" | sha256sum --check
+          printf '%s  %s\n' "$LINUX_SHA" "build/runtime/electron-v$ELECTRON_VERSION-linux-x64.zip" | sha256sum --check
+
+      - name: Assemble complete offline portable runtime folders
+        shell: bash
+        run: |
+          set -euo pipefail
+          for platform in win32-x64 linux-x64; do
+            work="$PWD/build/packages/$platform"
+            mkdir -p "$work/FX-Browser"
+            unzip -q "build/runtime/electron-v$ELECTRON_VERSION-$platform.zip" -d "$work/FX-Browser"
+            app="$work/FX-Browser"
+            mkdir -p "$app/resources/app"
+            cp -a build/source/app/. "$app/resources/app/"
+            cp build/source/LICENSE-APP.txt "$app/"
+            cmp build/source/app/logo.jpg "$app/resources/app/logo.jpg"
+            diff -r build/source/app "$app/resources/app"
+            if [ "$platform" = win32-x64 ]; then
+              mv "$app/electron.exe" "$app/FX-Browser.exe"
+              file "$app/FX-Browser.exe" | grep -E 'PE32\+.*x86-64'
+              out="FX-Browser-Windows-x64-v1.2-Portable.zip"
+              printf '%s\n' 'Extract the ENTIRE ZIP to a fresh folder, then double-click FX-Browser.exe.' \
+                'No CMD setup, installer, or initial engine download. Do not move the EXE out of its folder.' \
+                'This is an unsigned preview; verify the checksum, do not bypass security warnings.' \
+                'Actual Windows runtime testing has not yet been performed.' > "$app/README-PORTABLE.txt"
+            else
+              mv "$app/electron" "$app/FX-Browser"
+              test -x "$app/FX-Browser"
+              file "$app/FX-Browser" | grep -E 'ELF 64-bit.*x86-64'
+              out="FX-Browser-Linux-x64-v1.2-Portable.zip"
+              printf '%s\n' 'Extract the ENTIRE ZIP to a fresh folder, launch ./FX-Browser in a graphical desktop session.' \
+                'No setup or initial engine download. Keep companion libraries beside the binary.' \
+                'Requires supported Linux desktop libraries. Preview, not independently audited.' > "$app/README-PORTABLE.txt"
+            fi
+            cat >> "$app/README-PORTABLE.txt" <<'NOTES'
+
+          FX Browser 1.2 preview: built-in Tamil/English FX Companion, Find,
+          zoom, mute and copy-link controls. No CINI FX cloud account required.
+          No website can access the local desktop bridge. No extension store,
+          password manager, automatic updates or full-page translation.
+          For browsing sensitive sites, prefer your regularly maintained browser.
+          NOTES
+            output="$PWD/build/$out"
+            (cd "$work" && zip -q -r "$output" FX-Browser)
+            unzip -tq "$output"
+          done
+          (
+            cd build
+            sha256sum FX-Browser-Windows-x64-v1.2-Portable.zip \
+              FX-Browser-Linux-x64-v1.2-Portable.zip > SHA256SUMS.txt
+          )
+          ls -lh build/*-Portable.zip build/SHA256SUMS.txt
+          cat build/SHA256SUMS.txt
+
+      - name: Publish verified portable ZIPs as prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "A release already exists. Not replacing published assets automatically."
+            exit 1
+          fi
+          gh release create "$RELEASE_TAG" \
+            "build/FX-Browser-Windows-x64-v1.2-Portable.zip" \
+            "build/FX-Browser-Linux-x64-v1.2-Portable.zip" \
+            "build/SHA256SUMS.txt" \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title 'FX Browser 1.2 · Portable desktop preview' \
+            --notes 'Complete Windows x64 and Linux x64 bundles with checksum-verified Electron 45.8.2. Extract the full folder and open FX-Browser.exe (Windows) or FX-Browser (Linux). No CMD setup or initial runtime download. Preview is unsigned, actual Windows runtime remains untested. Native Linux Electron functionality was QA-tested separately. Use maintained browsers for sensitive browsing. No paid service required.'
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json url,isPrerelease,assets
