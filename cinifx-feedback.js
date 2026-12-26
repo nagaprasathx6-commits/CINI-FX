@@ -58,6 +58,7 @@
  sound.addEventListener("change",e=>{prefs.sound=sound.checked;save();update();if(prefs.sound)feedback(document,e,true)});
  touch.addEventListener("change",e=>{prefs.touch=touch.checked;save();update();if(prefs.touch)feedback(document,e,true)});
  demo.addEventListener("click",e=>{feedback(document,e,true);status.textContent=(!prefs.sound&&!prefs.touch?"Enable sound or touch first.":"Feedback requested. Browser/device settings may affect whether you hear or feel it.")});
+ window.addEventListener("storage",e=>{if(e.key===KEY)try{const p=JSON.parse(e.newValue||"{}");prefs={sound:p.sound===true,touch:p.touch===true};update()}catch{}});
  bind(document);frame.addEventListener("load",()=>{try{bind(frame.contentDocument)}catch{}});
  try{bind(frame.contentDocument)}catch{}
  update();
