@@ -5,7 +5,8 @@ const owned = ["Pocket-Studio", "cinifx-student-offers", "Agent-Relay"].map(p=>n
 const groups = [
  {label:"Home", routes:[["Home","home.html"]]},
  {label:"Studio", routes:[["Studio Pro","studio-suite.html"],["Windows App","studio-suite.html#desktop-app"],["Media Editor","studio-media.html"],["Audio Editor","studio-media.html?mode=audio"],["Color Grade","studio-grade.html"],["Captions","studio-captions.html"],["Rotoscope","studio-roto.html"],["Chroma Key Studio","studio-keyer.html"],["3D Studio","studio-3d.html"],["Graphics Editor","studio-editor.html"],["Presets & Templates","studio-library.html"]]},
- {label:"Toolkit",routes:[["Creator Workbench","creator-workbench.html"],["Creator Planner","creator-planner.html"],["Media Fix Lab","media-fix-lab.html"],["Cinema Lab","cinema-lab.html"],["Agent Relay","../Agent-Relay/"],["FX Browser","fx-browser.html"],["Drive Save","drive-save.html"]]},
+ {label:"FX Browser",routes:[["FX Browser","fx-browser.html"]]},
+ {label:"Toolkit",routes:[["Creator Workbench","creator-workbench.html"],["Creator Planner","creator-planner.html"],["Media Fix Lab","media-fix-lab.html"],["Cinema Lab","cinema-lab.html"],["Agent Relay","../Agent-Relay/"],["Drive Save","drive-save.html"]]},
  {label:"Drop",routes:[["CINI FX Drop","cinifx-drop.html"]]},
  {label:"Essentials",routes:[["All everyday utilities","essentials.html"]]},
  {label:"Public Services",routes:[["Government & public services","public-services.html"]]},
@@ -48,7 +49,7 @@ function routeFor(u){
   const found=group.routes.find(r=>{const p=new URL(r[1],base).pathname;return p.endsWith("/")?u.pathname.startsWith(p):u.pathname===p});
   if(found)return {group,label:found[0]};
  }
- if(u.pathname.includes("DROP-"))return {group:groups[3],label:"Open-source license"};
+ if(u.pathname.includes("DROP-"))return {group:groups.find(g=>g.label==="Drop"),label:"Open-source license"};
  return {group:groups[1],label:"Workspace resource"};
 }
 function shellHref(u){
